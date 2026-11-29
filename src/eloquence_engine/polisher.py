@@ -1,4 +1,4 @@
-"""Deterministic zero-dependency AI-slop & filler prose polisher (`eloquence-engine v2.0.0`)."""
+"""Deterministic zero-dependency AI-slop & filler prose polisher (`eloquence-engine v2.1.0`)."""
 
 from __future__ import annotations
 
@@ -38,9 +38,37 @@ _COMMON_CLOSERS: tuple[str, ...] = (
     r"\s*happy\s+to\s+help[!.]?\s*$",
 )
 
+_SAFE_JARGON_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bin order to\b", re.IGNORECASE), "to"),
+    (re.compile(r"\bprior to\b", re.IGNORECASE), "before"),
+    (re.compile(r"\butilize\b", re.IGNORECASE), "use"),
+    (re.compile(r"\bat this point in time\b", re.IGNORECASE), "now"),
+    (re.compile(r"\bприймати участь\b", re.IGNORECASE), "брати участь"),
+    (re.compile(r"\bсамий кращий\b", re.IGNORECASE), "найкращий"),
+)
 
-def polish_prose(text: str, *, language: str = "auto") -> PolishedResult:
-    """Strip RLHF throat-clearing openers/closers while preserving frontmatter and code fences."""
+
+def _apply_jargon_replacements(segment: str, removed: list[str]) -> str:
+    updated = segment
+    for pat, repl in _SAFE_JARGON_REPLACEMENTS:
+        def _sub(match: re.Match[str], target: str = repl) -> str:
+            matched = match.group(0)
+            removed.append(f"{matched} -> {target}")
+            if matched and matched[0].isupper() and target:
+                return target[0].upper() + target[1:]
+            return target
+
+        updated = pat.sub(_sub, updated)
+    return updated
+
+
+def polish_prose(
+    text: str,
+    *,
+    language: str = "auto",
+    replace_jargon: bool = False,
+) -> PolishedResult:
+    """Strip RLHF throat-clearing openers/closers and optional safe jargon while preserving frontmatter and code fences."""
     raw = text or ""
     if not raw.strip():
         return PolishedResult(text=raw, language="en", removed_spans=(), changed=False)
@@ -59,37 +87,37 @@ def polish_prose(text: str, *, language: str = "auto") -> PolishedResult:
     removed: list[str] = []
     # Preserve fenced code blocks untouched by splitting on triple backticks
     parts = body.split("```")
-    if len(parts) == 1:
-        prose_head = parts[0]
-        prose_tail = ""
-    else:
-        prose_head = parts[0]
-        prose_tail = "```" + "```".join(parts[1:])
 
     for pat in (*_COMMON_OPENERS, *pack.opener_patterns):
-        m = re.match(pat, prose_head, flags=re.IGNORECASE)
+        m = re.match(pat, parts[0], flags=re.IGNORECASE)
         if m:
             removed.append(m.group(0).strip())
-            prose_head = prose_head[m.end() :]
+            parts[0] = parts[0][m.end() :]
 
     if len(parts) == 1:
         for pat in (*_COMMON_CLOSERS, *pack.closer_patterns):
-            m = re.search(pat, prose_head, flags=re.IGNORECASE)
+            m = re.search(pat, parts[0], flags=re.IGNORECASE)
             if m:
                 removed.append(m.group(0).strip())
-                prose_head = prose_head[: m.start()].rstrip()
-    else:
-        if len(parts) % 2 == 1 and parts[-1].strip():
-            tail_prose = parts[-1]
-            for pat in (*_COMMON_CLOSERS, *pack.closer_patterns):
-                m = re.search(pat, tail_prose, flags=re.IGNORECASE)
-                if m:
-                    removed.append(m.group(0).strip())
-                    tail_prose = tail_prose[: m.start()].rstrip()
-            parts[-1] = tail_prose
-            prose_tail = "```" + "```".join(parts[1:])
+                parts[0] = parts[0][: m.start()].rstrip()
+    elif len(parts) % 2 == 1 and parts[-1].strip():
+        tail_prose = parts[-1]
+        for pat in (*_COMMON_CLOSERS, *pack.closer_patterns):
+            m = re.search(pat, tail_prose, flags=re.IGNORECASE)
+            if m:
+                removed.append(m.group(0).strip())
+                tail_prose = tail_prose[: m.start()].rstrip()
+        parts[-1] = tail_prose
 
-    cleaned = (frontmatter + prose_head.lstrip() + prose_tail).strip()
+    if replace_jargon:
+        for idx in range(0, len(parts), 2):
+            parts[idx] = _apply_jargon_replacements(parts[idx], removed)
+
+    rebuilt = parts[0].lstrip()
+    if len(parts) > 1:
+        rebuilt += "```" + "```".join(parts[1:])
+
+    cleaned = (frontmatter + rebuilt).strip()
     return PolishedResult(
         text=cleaned,
         language=lang,

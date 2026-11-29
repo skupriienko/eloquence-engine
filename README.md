@@ -6,7 +6,7 @@
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
 [![Locales: 10+ Extensible](https://img.shields.io/badge/locales-10%2B%20extensible-6366f1.svg)](#multilingual-localepack-registry)
 
-> **Universal Human-Presentation, Rhetorical Ergonomics & Anti-Slop Engine (`v2.0.0`)**  
+> **Universal Human-Presentation, Rhetorical Ergonomics & Anti-Slop Engine (`v2.1.0`)**  
 > Transform raw AI, LLM, and technical drafts into clear, audience-calibrated, zero-slop human communication across **8 usage domains**, **8 audience archetypes**, **8 intents**, **16 target surfaces**, **8 classical + meta rhetorical canons**, and **10+ languages** (including Latin, Cyrillic, Arabic, and unspaced CJK) — powered by a **zero-dependency Rust `cdylib` (`< 90 us`)** with a 1:1 pure-Python fallback.
 
 ---
@@ -120,7 +120,10 @@ eloquence-engine audit --file README.md --target github_readme --json
 eloquence-engine polish --file draft.md
 eloquence-engine svg --file draft.md > scorecard.svg
 eloquence-engine benchmark --iterations 200 --json
-eloquence-engine mcp   # Stdio JSON-RPC 2.0 MCP server (6 tools)
+eloquence-engine ste100 --file draft.md --mode procedural --json
+eloquence-engine fsm --file draft.md --target rfc_adr_memo --json
+eloquence-engine chain --file draft.md --target rfc_adr_memo --json
+eloquence-engine mcp   # Stdio JSON-RPC 2.0 MCP server (10 tools)
 ```
 
 ---

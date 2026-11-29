@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .locales import get_locale_pack
+from .ste100 import resolve_ste100_policy
 from .taxonomy import (
     AUDIENCE_ARCHETYPES,
     INTENT_GOALS,
@@ -32,18 +33,30 @@ def compose_human_blueprint(
 
     eff_lang = "en" if language in ("", "auto") else language.strip().lower()
     locale = get_locale_pack(eff_lang)
+    eff_domain = usage_domain if usage_domain in USAGE_DOMAINS else "engineering_it"
+    eff_aud = audience if audience in AUDIENCE_ARCHETYPES else "peer_colleague"
+    eff_intent = intent if intent in INTENT_GOALS else "inform_explain"
+    eff_surface = target_surface if target_surface in TARGET_SURFACES else "ai_chat_response"
+    ste100_policy = resolve_ste100_policy(
+        target_surface=eff_surface,
+        usage_domain=eff_domain,
+        audience=eff_aud,
+        intent=eff_intent,
+        language=locale.code,
+    )
 
     return {
         "passed": True,
         "context": {
-            "usage_domain": usage_domain if usage_domain in USAGE_DOMAINS else "engineering_it",
-            "audience": audience if audience in AUDIENCE_ARCHETYPES else "peer_colleague",
-            "intent": intent if intent in INTENT_GOALS else "inform_explain",
-            "target_surface": target_surface if target_surface in TARGET_SURFACES else "ai_chat_response",
+            "usage_domain": eff_domain,
+            "audience": eff_aud,
+            "intent": eff_intent,
+            "target_surface": eff_surface,
             "task_mode": task_mode,
             "language": locale.code,
             "script": locale.script,
         },
+        "ste100_policy": ste100_policy,
         "recommended_canon": dom["default_canon"],
         "tone_and_stance": aud["tone"],
         "opening_hook_rule": aud["opening"],

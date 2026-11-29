@@ -1,4 +1,4 @@
-"""CLI for `eloquence-engine v2.0.0` (`plan`, `audit`, `polish`, `svg`, `locales`, `catalog`, `benchmark`, `mcp`)."""
+"""CLI for `eloquence-engine v2.1.0` (`plan`, `audit`, `polish`, `ste100`, `fsm`, `chain`, `svg`, `locales`, `catalog`, `benchmark`, `mcp`)."""
 
 from __future__ import annotations
 
@@ -8,9 +8,12 @@ from pathlib import Path
 
 from .auditor import audit_human_presentation
 from .composer import compose_human_blueprint
+from .fsm import audit_rhetorical_fsm
 from .locales import list_supported_locales
+from .pipeline import run_eloquence_chain
 from .polisher import polish_prose
 from .rust_bridge import benchmark_backends
+from .ste100 import audit_ste100
 from .svg import render_scorecard_svg
 from .taxonomy import get_taxonomy_catalog
 
@@ -51,7 +54,36 @@ def main(argv: list[str] | None = None) -> int:
     p_pol.add_argument("--text", default="")
     p_pol.add_argument("--file", type=Path, default=None)
     p_pol.add_argument("--language", default="auto")
+    p_pol.add_argument("--replace-jargon", action="store_true")
     p_pol.add_argument("--json", action="store_true")
+
+    p_ste = sub.add_parser("ste100", help="Verify English prose against ASD-STE100 Issue 9 rules")
+    p_ste.add_argument("--text", default="")
+    p_ste.add_argument("--file", type=Path, default=None)
+    p_ste.add_argument("--mode", default="auto", choices=["auto", "procedural", "descriptive"])
+    p_ste.add_argument("--target", default="docs_runbook")
+    p_ste.add_argument("--domain", default="engineering_it")
+    p_ste.add_argument("--audience", default="peer_colleague")
+    p_ste.add_argument("--intent", default="instruct_guide")
+    p_ste.add_argument("--language", default="auto")
+    p_ste.add_argument("--enforce-context-gate", action="store_true")
+    p_ste.add_argument("--json", action="store_true")
+
+    p_fsm = sub.add_parser("fsm", help="Evaluate prose against the 7-Law Rhetorical FSM")
+    p_fsm.add_argument("--text", default="")
+    p_fsm.add_argument("--file", type=Path, default=None)
+    p_fsm.add_argument("--target", default="rfc_adr_memo")
+    p_fsm.add_argument("--json", action="store_true")
+
+    p_chain = sub.add_parser("chain", help="Run the 6-stage deterministic eloquence pipeline")
+    p_chain.add_argument("--text", default="")
+    p_chain.add_argument("--file", type=Path, default=None)
+    p_chain.add_argument("--audience", default="peer_colleague")
+    p_chain.add_argument("--intent", default="inform_explain")
+    p_chain.add_argument("--domain", default="engineering_it")
+    p_chain.add_argument("--target", default="ai_chat_response")
+    p_chain.add_argument("--language", default="auto")
+    p_chain.add_argument("--json", action="store_true")
 
     p_svg = sub.add_parser("svg", help="Render an SVG audit scorecard")
     p_svg.add_argument("--text", default="")
@@ -100,11 +132,45 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "polish":
         txt = _read_text_or_file(args.text, args.file)
-        pol = polish_prose(txt, language=args.language)
+        pol = polish_prose(txt, language=args.language, replace_jargon=args.replace_jargon)
         if args.json:
             print(json.dumps(pol.to_dict(), indent=2, ensure_ascii=False))
         else:
             print(pol.text)
+        return 0
+
+    if args.command == "ste100":
+        txt = _read_text_or_file(args.text, args.file)
+        res = audit_ste100(
+            txt,
+            mode=args.mode,
+            target_surface=args.target,
+            usage_domain=args.domain,
+            audience=args.audience,
+            intent=args.intent,
+            language=args.language,
+            enforce_context_gate=args.enforce_context_gate,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["passed"] else 1
+
+    if args.command == "fsm":
+        txt = _read_text_or_file(args.text, args.file)
+        res = audit_rhetorical_fsm(txt, target_surface=args.target)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["passed"] else 1
+
+    if args.command == "chain":
+        txt = _read_text_or_file(args.text, args.file)
+        res = run_eloquence_chain(
+            txt,
+            audience=args.audience,
+            intent=args.intent,
+            usage_domain=args.domain,
+            target_surface=args.target,
+            language=args.language,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "svg":

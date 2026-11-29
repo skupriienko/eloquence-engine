@@ -1,4 +1,4 @@
-"""Zero-dependency stdio JSON-RPC 2.0 MCP server for `eloquence-engine v2.0.0`."""
+"""Zero-dependency stdio JSON-RPC 2.0 MCP server for `eloquence-engine v2.1.0`."""
 
 from __future__ import annotations
 
@@ -8,12 +8,23 @@ from typing import Any
 
 from .auditor import audit_human_presentation
 from .composer import compose_human_blueprint
+from .fsm import audit_rhetorical_fsm
 from .locales import list_supported_locales
+from .pipeline import run_eloquence_chain
 from .polisher import polish_prose
 from .rust_bridge import benchmark_backends
+from .ste100 import audit_ste100
+from .svg import render_scorecard_svg
 from .taxonomy import get_taxonomy_catalog
 
-_TOOLS = [
+_SUPPORTED_PROTOCOL_VERSIONS: tuple[str, ...] = (
+    "2024-11-05",
+    "2025-03-26",
+    "2025-06-18",
+    "2025-11-25",
+)
+
+_TOOLS: list[dict[str, Any]] = [
     {
         "name": "eloquence_plan",
         "description": "Compose a context-aware human presentation blueprint across 7 eloquence axes.",
@@ -31,7 +42,7 @@ _TOOLS = [
     },
     {
         "name": "eloquence_audit",
-        "description": "Audit human-facing prose with the Rust C-ABI multilingual cadence, slop, jargon, and euphony scanner.",
+        "description": "Audit human-facing prose with the Rust C-ABI multilingual cadence, slop, jargon, readability, and euphony scanner.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -46,11 +57,72 @@ _TOOLS = [
     },
     {
         "name": "eloquence_polish",
-        "description": "Deterministically strip AI-slop openers and sycophantic closers while preserving code fences.",
+        "description": "Deterministically strip AI-slop openers/closers and optional safe jargon while preserving code fences.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
+                "language": {"type": "string", "default": "auto"},
+                "replace_jargon": {"type": "boolean", "default": False},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "eloquence_ste100",
+        "description": "Verify English technical prose against ASD-STE100 Issue 9 controlled-language rules with optional 7-axis context gating.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "mode": {"type": "string", "default": "auto", "enum": ["auto", "procedural", "descriptive"]},
+                "target_surface": {"type": "string", "default": "docs_runbook"},
+                "usage_domain": {"type": "string", "default": "engineering_it"},
+                "audience": {"type": "string", "default": "peer_colleague"},
+                "intent": {"type": "string", "default": "instruct_guide"},
+                "language": {"type": "string", "default": "auto"},
+                "enforce_context_gate": {"type": "boolean", "default": False},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "eloquence_fsm",
+        "description": "Evaluate prose against the 7-Law Rhetorical Finite State Machine.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "target_surface": {"type": "string", "default": "rfc_adr_memo"},
+                "is_machine_wire": {"type": "boolean", "default": False},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "eloquence_chain",
+        "description": "Run the 6-stage deterministic eloquence pipeline with wire-boundary gating and SHA-256 receipt.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "audience": {"type": "string", "default": "peer_colleague"},
+                "intent": {"type": "string", "default": "inform_explain"},
+                "usage_domain": {"type": "string", "default": "engineering_it"},
+                "target_surface": {"type": "string", "default": "ai_chat_response"},
+                "language": {"type": "string", "default": "auto"},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "eloquence_svg",
+        "description": "Audit prose and render a crisp light-atelier SVG scorecard.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string"},
+                "target_surface": {"type": "string", "default": "ai_chat_response"},
                 "language": {"type": "string", "default": "auto"},
             },
             "required": ["text"],
@@ -99,14 +171,56 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         return polish_prose(
             str(args.get("text", "")),
             language=str(args.get("language", "auto")),
+            replace_jargon=bool(args.get("replace_jargon", False)),
         ).to_dict()
+    if name == "eloquence_ste100":
+        return audit_ste100(
+            str(args.get("text", "")),
+            mode=str(args.get("mode", "auto")),
+            target_surface=str(args.get("target_surface", "docs_runbook")),
+            usage_domain=str(args.get("usage_domain", "engineering_it")),
+            audience=str(args.get("audience", "peer_colleague")),
+            intent=str(args.get("intent", "instruct_guide")),
+            language=str(args.get("language", "auto")),
+            enforce_context_gate=bool(args.get("enforce_context_gate", False)),
+        )
+    if name == "eloquence_fsm":
+        return audit_rhetorical_fsm(
+            str(args.get("text", "")),
+            target_surface=str(args.get("target_surface", "rfc_adr_memo")),
+            is_machine_wire=bool(args.get("is_machine_wire", False)),
+        )
+    if name == "eloquence_chain":
+        enable_ste = args.get("enable_ste100")
+        return run_eloquence_chain(
+            str(args.get("text", "")),
+            audience=str(args.get("audience", "peer_colleague")),
+            intent=str(args.get("intent", "inform_explain")),
+            usage_domain=str(args.get("usage_domain", "engineering_it")),
+            target_surface=str(args.get("target_surface", "ai_chat_response")),
+            language=str(args.get("language", "auto")),
+            enable_ste100=bool(enable_ste) if enable_ste is not None else None,
+        )
+    if name == "eloquence_svg":
+        rep = audit_human_presentation(
+            str(args.get("text", "")),
+            target_surface=str(args.get("target_surface", "ai_chat_response")),
+            language=str(args.get("language", "auto")),
+        )
+        return {"svg": render_scorecard_svg(rep), "score": rep["score"], "passed": rep["passed"]}
     if name == "eloquence_locales":
         return {"locales": list_supported_locales()}
     if name == "eloquence_catalog":
         return get_taxonomy_catalog()
     if name == "eloquence_benchmark":
         return benchmark_backends(iterations=int(args.get("iterations", 200)))
-    return {"error": f"Unknown tool: {name}"}
+    raise KeyError(f"Unknown tool: {name}")
+
+
+def _negotiate_protocol(requested: object) -> str:
+    if isinstance(requested, str) and requested in _SUPPORTED_PROTOCOL_VERSIONS:
+        return requested
+    return _SUPPORTED_PROTOCOL_VERSIONS[-1]
 
 
 def run_stdio_server() -> None:
@@ -120,21 +234,51 @@ def run_stdio_server() -> None:
         except json.JSONDecodeError:
             continue
         req_id = req.get("id")
-        method = req.get("method", "")
+        method = str(req.get("method", ""))
         params = req.get("params") or {}
+
+        response: dict[str, Any] | None = None
         if method == "initialize":
-            result: Any = {
-                "protocolVersion": "2024-11-05",
-                "capabilities": {"tools": {}},
-                "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.0.0"},
+            proto = _negotiate_protocol(params.get("protocolVersion"))
+            response = {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "protocolVersion": proto,
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.1.0"},
+                },
             }
+        elif method == "ping":
+            response = {"jsonrpc": "2.0", "id": req_id, "result": {}}
         elif method == "tools/list":
-            result = {"tools": _TOOLS}
+            response = {"jsonrpc": "2.0", "id": req_id, "result": {"tools": _TOOLS}}
         elif method == "tools/call":
-            out = _dispatch_tool(str(params.get("name", "")), dict(params.get("arguments") or {}))
-            result = {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}]}
+            tool_name = str(params.get("name", ""))
+            tool_args = dict(params.get("arguments") or {})
+            try:
+                out = _dispatch_tool(tool_name, tool_args)
+                is_err = False
+            except (KeyError, ValueError, TypeError) as exc:
+                out = {"error": str(exc)}
+                is_err = True
+            response = {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
+                    "isError": is_err,
+                },
+            }
+        elif method.startswith("notifications/"):
+            response = None
         else:
-            result = {}
-        if req_id is not None:
-            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": req_id, "result": result}) + "\n")
+            response = {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32601, "message": f"Method not found: {method}"},
+            }
+
+        if req_id is not None and response is not None:
+            sys.stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
             sys.stdout.flush()

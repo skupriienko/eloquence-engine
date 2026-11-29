@@ -1,4 +1,4 @@
-"""Zero-dependency SVG scorecard renderer for `eloquence-engine v2.0.0`."""
+"""Zero-dependency SVG scorecard renderer for `eloquence-engine v2.1.0`."""
 
 from __future__ import annotations
 
@@ -38,6 +38,6 @@ def render_scorecard_svg(report: dict[str, Any]) -> str:
         '  <text x="20" y="106" font-family="ui-monospace,monospace" font-size="12" fill="#44403c">'
         f'Words: {words}  |  Cadence sigma: {sigma:.2f}  |  AI-slop: {slop}  |  Jargon: {jargon}</text>\n'
         '  <text x="20" y="138" font-family="ui-monospace,monospace" font-size="11" fill="#78716c">'
-        f'Engine backend: {backend} (C-ABI / zero-dep)  |  eloquence-engine v2.0.0</text>\n'
+        f'Engine backend: {backend} (C-ABI / zero-dep)  |  eloquence-engine v2.1.0</text>\n'
         "</svg>\n"
     )

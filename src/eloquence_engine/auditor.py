@@ -1,10 +1,11 @@
-"""Rust-accelerated Human Presentation & Prose Quality Auditor (`eloquence-engine v2.0.0`)."""
+"""Rust-accelerated Human Presentation & Prose Quality Auditor (`eloquence-engine v2.1.0`)."""
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
-from .locales import detect_language
+from .locales import LocalePack, detect_language, get_locale_pack
 from .rust_bridge import (
     _AI_SLOP_MARKERS,
     _BUREAUCRATIC_JARGON_MARKERS,
@@ -12,21 +13,84 @@ from .rust_bridge import (
 )
 from .taxonomy import TARGET_SURFACES
 
+_PASSIVE_EN_RE = re.compile(r"\b(?:is|are|was|were|been|being)\s+[a-z]+ed\b", re.IGNORECASE)
+_IMPERSONAL_UK_RE = re.compile(r"\b[а-яіїєґ]{4,}(?:но|то)\b", re.IGNORECASE)
+_CONTRASTIVE_SLOP_RES: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bnot\s+only\b[^.!?]{0,120}\bbut\s+also\b", re.IGNORECASE),
+    re.compile(r"\bit(?:'s|\s+is)\s+not\s+about\b[^.!?]{0,100}\bit(?:'s|\s+is)\s+about\b", re.IGNORECASE),
+    re.compile(r"\bце\s+не\s+просто\b[^.!?]{0,100}\bа\b", re.IGNORECASE),
+)
+_PARTICIPIAL_TAIL_RE = re.compile(
+    r",\s*(?:underscoring|highlighting|showcasing|fostering|testifying)\b",
+    re.IGNORECASE,
+)
 
-def _collect_line_diagnostics(text: str) -> list[dict[str, Any]]:
-    """Locate exact line numbers for AI-slop and bureaucratic jargon spans."""
+
+def _strip_frontmatter_and_code(text: str) -> str:
+    """Return prose outside YAML frontmatter and fenced code blocks."""
+    body = text
+    if body.startswith("---\n"):
+        idx = body.find("\n---\n", 4)
+        if idx != -1:
+            body = body[idx + 5 :]
+    parts = body.split("```")
+    return "\n".join(part for i, part in enumerate(parts) if i % 2 == 0)
+
+
+def _count_phrase_hits(lowered: str, phrases: tuple[str, ...]) -> int:
+    return sum(lowered.count(p.lower()) for p in phrases if p)
+
+
+def _compute_structural_metrics(prose: str, metrics: dict[str, Any], eff_lang: str) -> tuple[float, int, int]:
+    """Compute ARI readability, passive-voice hits, and structural AI-slop hits."""
+    words = max(1, int(metrics.get("words", 0)))
+    chars = int(metrics.get("chars", 0))
+    sentences = max(1, int(metrics.get("sentences", 0)))
+    ari_raw = 4.71 * (chars / words) + 0.5 * (words / sentences) - 21.43
+    readability_ari = round(max(0.0, ari_raw), 2)
+
+    passive_hits = len(_PASSIVE_EN_RE.findall(prose))
+    if eff_lang == "uk":
+        uk_impersonal = len(_IMPERSONAL_UK_RE.findall(prose))
+        if uk_impersonal > 2:
+            passive_hits += uk_impersonal - 2
+
+    structural_hits = sum(len(pat.findall(prose)) for pat in _CONTRASTIVE_SLOP_RES)
+    structural_hits += len(_PARTICIPIAL_TAIL_RE.findall(prose))
+    em_dashes = int(metrics.get("em_dashes", 0))
+    if em_dashes > max(3, words // 65):
+        structural_hits += 1
+
+    return readability_ari, passive_hits, structural_hits
+
+
+def _collect_line_diagnostics(text: str, pack: LocalePack | None = None) -> list[dict[str, Any]]:
+    """Locate exact line numbers for AI-slop, bureaucratic jargon, and custom locale spans."""
     diags: list[dict[str, Any]] = []
     in_code = False
+    in_frontmatter = False
+    builtin_slop = {m.lower() for m in _AI_SLOP_MARKERS}
+    builtin_jargon = {m.lower() for m in _BUREAUCRATIC_JARGON_MARKERS}
+    extra_slop = tuple(p for p in (pack.ai_slop_phrases if pack else ()) if p.lower() not in builtin_slop)
+    extra_jargon = tuple(p for p in (pack.jargon_phrases if pack else ()) if p.lower() not in builtin_jargon)
+
     for lineno, line in enumerate(text.splitlines(), start=1):
         stripped = line.lstrip()
+        if lineno == 1 and stripped.startswith("---"):
+            in_frontmatter = True
+            continue
+        if in_frontmatter:
+            if stripped.startswith("---"):
+                in_frontmatter = False
+            continue
         if stripped.startswith("```"):
             in_code = not in_code
             continue
         if in_code:
             continue
         low = line.lower()
-        for marker in _AI_SLOP_MARKERS:
-            if marker in low:
+        for marker in (*_AI_SLOP_MARKERS, *extra_slop):
+            if marker.lower() in low:
                 diags.append(
                     {
                         "line": lineno,
@@ -35,8 +99,8 @@ def _collect_line_diagnostics(text: str) -> list[dict[str, Any]]:
                         "suggestion": "Remove filler phrase or replace with concrete fact.",
                     }
                 )
-        for marker in _BUREAUCRATIC_JARGON_MARKERS:
-            if marker in low:
+        for marker in (*_BUREAUCRATIC_JARGON_MARKERS, *extra_jargon):
+            if marker.lower() in low:
                 diags.append(
                     {
                         "line": lineno,
@@ -60,7 +124,8 @@ def audit_human_presentation(
     """Audit human-facing output for cadence, AI-slop, jargon, euphony, cognitive load, and surface budgets."""
     clean = (text or "").strip()
     eff_lang = detect_language(clean, hint=language)
-    metrics = analyze_prose_fast(clean, force_python=force_python)
+    pack = get_locale_pack(eff_lang)
+    metrics = dict(analyze_prose_fast(clean, force_python=force_python))
     surf = TARGET_SURFACES.get(target_surface, TARGET_SURFACES["ai_chat_response"])
 
     issues: list[dict[str, Any]] = []
@@ -76,10 +141,36 @@ def audit_human_presentation(
             "language": eff_lang,
             "cognitive_load_index": 0.0,
             "conclusion_framing_ok": False,
+            "locale_slop_hits": 0,
+            "readability_ari": 0.0,
+            "passive_voice_hits": 0,
+            "structural_slop_hits": 0,
             "metrics": metrics,
             "issues": [{"code": "empty_text", "severity": "critical", "detail": "No prose content found."}],
             "diagnostics": [],
         }
+
+    prose_only = _strip_frontmatter_and_code(clean)
+    lowered_prose = prose_only.lower()
+    builtin_slop = {m.lower() for m in _AI_SLOP_MARKERS}
+    builtin_jargon = {m.lower() for m in _BUREAUCRATIC_JARGON_MARKERS}
+    locale_slop_hits = _count_phrase_hits(lowered_prose, pack.ai_slop_phrases)
+    extra_locale_slop = _count_phrase_hits(
+        lowered_prose,
+        tuple(p for p in pack.ai_slop_phrases if p.lower() not in builtin_slop),
+    )
+    extra_locale_jargon = _count_phrase_hits(
+        lowered_prose,
+        tuple(p for p in pack.jargon_phrases if p.lower() not in builtin_jargon),
+    )
+    if extra_locale_slop > 0:
+        metrics["ai_slop_hits"] = int(metrics["ai_slop_hits"]) + extra_locale_slop
+    if extra_locale_jargon > 0:
+        metrics["bureaucratic_jargon_hits"] = int(metrics["bureaucratic_jargon_hits"]) + extra_locale_jargon
+
+    readability_ari, passive_voice_hits, structural_slop_hits = _compute_structural_metrics(
+        prose_only, metrics, eff_lang
+    )
 
     if metrics["ai_slop_hits"] > 0:
         score -= min(40.0, metrics["ai_slop_hits"] * 12.0)
@@ -156,6 +247,28 @@ def audit_human_presentation(
             }
         )
 
+    if structural_slop_hits > 0:
+        score -= min(18.0, structural_slop_hits * 6.0)
+        issues.append(
+            {
+                "code": "structural_slop_detected",
+                "severity": "medium",
+                "count": structural_slop_hits,
+                "detail": "Remove contrastive AI templates, participial tail tacking, or em-dash saturation.",
+            }
+        )
+
+    if passive_voice_hits > 2:
+        score -= min(10.0, (passive_voice_hits - 2) * 3.0)
+        issues.append(
+            {
+                "code": "excessive_passive_voice",
+                "severity": "low",
+                "count": passive_voice_hits,
+                "detail": "Prefer active voice with named actors over passive chains.",
+            }
+        )
+
     cognitive_load = round(
         min(
             100.0,
@@ -177,7 +290,11 @@ def audit_human_presentation(
         "language": eff_lang,
         "cognitive_load_index": cognitive_load,
         "conclusion_framing_ok": conclusion_ok,
+        "locale_slop_hits": locale_slop_hits,
+        "readability_ari": readability_ari,
+        "passive_voice_hits": passive_voice_hits,
+        "structural_slop_hits": structural_slop_hits,
         "metrics": metrics,
         "issues": issues,
-        "diagnostics": _collect_line_diagnostics(clean),
+        "diagnostics": _collect_line_diagnostics(clean, pack=pack),
     }
