@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .locales import get_locale_pack
+from .rules import select_applicable_rules
 from .ste100 import resolve_ste100_policy
 from .taxonomy import (
     AUDIENCE_ARCHETYPES,
@@ -12,6 +13,31 @@ from .taxonomy import (
     TARGET_SURFACES,
     USAGE_DOMAINS,
 )
+
+
+def _recommend_specialist_profile(
+    *,
+    target_surface: str,
+    usage_domain: str,
+    audience: str,
+    intent: str,
+    language: str,
+    ste100_policy: dict[str, Any],
+) -> str:
+    """Resolve the narrow specialist prose profile for the 7-axis context."""
+    if usage_domain == "science_encyclopedia" or target_surface == "research" or audience == "scientific_reviewer":
+        return "scientific_manuscript"
+    if ste100_policy.get("applicable"):
+        return "ste100_procedural" if ste100_policy.get("mode") == "procedural" else "ste100_descriptive"
+    if target_surface in {"executive_brief", "rfc_adr_memo"} or audience == "executive_board":
+        return "executive_memo"
+    if target_surface in {"website", "github_readme", "email"} and audience in {"client_stakeholder", "general_web_reader"} and intent == "persuade_decide":
+        return "persuasive_copy"
+    if intent == "inspire_storytell" or (usage_domain == "public_media" and target_surface in {"article", "book", "social_media_post"}):
+        return "voice_ghostwriter"
+    if language == "uk":
+        return "ukrainian_euphony"
+    return "living_rhetoric"
 
 
 def compose_human_blueprint(
@@ -44,6 +70,21 @@ def compose_human_blueprint(
         intent=eff_intent,
         language=locale.code,
     )
+    applicable_rules = select_applicable_rules(
+        target_surface=eff_surface,
+        audience=eff_aud,
+        intent=eff_intent,
+        usage_domain=eff_domain,
+        language=locale.code,
+    )
+    specialist_profile = _recommend_specialist_profile(
+        target_surface=eff_surface,
+        usage_domain=eff_domain,
+        audience=eff_aud,
+        intent=eff_intent,
+        language=locale.code,
+        ste100_policy=ste100_policy,
+    )
 
     return {
         "passed": True,
@@ -56,7 +97,9 @@ def compose_human_blueprint(
             "language": locale.code,
             "script": locale.script,
         },
+        "recommended_specialist_profile": specialist_profile,
         "ste100_policy": ste100_policy,
+        "applicable_rules": applicable_rules[:8],
         "recommended_canon": dom["default_canon"],
         "tone_and_stance": aud["tone"],
         "opening_hook_rule": aud["opening"],

@@ -1,6 +1,6 @@
-# Specification and Fundamental Limitations (`eloquence-engine v2.1.0`)
+# Specification and Fundamental Limitations (`eloquence-engine v2.2.0`)
 
-**Scope:** Normative specification for the 7-axis taxonomy, 25 prose metrics, context-gated `ASD-STE100` Issue 9 verifier, 7-Law Rhetorical FSM, 6-stage pipeline, and 10-tool JSON-RPC 2.0 MCP server.
+**Scope:** Normative specification for the 7-axis taxonomy, 25 prose metrics, 60 universal rhetorical rules across 12 families, `protect_terms` and semantic preservation invariants, context-gated `ASD-STE100` Issue 9 verifier, 7-Law Rhetorical FSM, 6-stage pipeline, and 11-tool JSON-RPC 2.0 MCP server.
 
 ---
 

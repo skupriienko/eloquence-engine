@@ -2,6 +2,15 @@
 
 All notable changes to `eloquence-engine` appear in this file.
 
+## [2.2.0] - 2026-11-30
+
+### Added
+- **Universal Rhetorical Rules & Structural Detectors (`rules.py`):** Added 60 clean-room `UNIVERSAL_RHETORICAL_RULES` across 12 rhetorical and editorial families, `select_applicable_rules()`, `audit_rhetorical_rules()` (detecting rule-of-three padding, bold-bullet monotony, vague weasel attribution, nominalized genitive chains, unproven superlatives, accusatory why-questions, topic-only slide titles, and sycophantic wrap-up closers), and `verify_semantic_preservation()` (verifying zero loss of numbers, inline code spans, URLs, and negation polarity).
+
+- **Voice Protect-List (`auditor.py`, `polisher.py`):** Added `protect_terms` parameter to `audit_human_presentation()` and `polish_prose()` so intentional domain terms are never flagged or stripped as filler.
+
+- **Pipeline, CLI & MCP (`pipeline.py`, `cli.py`, `mcp_server.py`):** Wired `rule_audit` and `preservation` into `run_eloquence_chain()`, added `eloquence-engine rules`, and exposed `eloquence_rules` as the 11th MCP tool.
+
 ## [2.1.0] - 2026-11-29
 
 ### Added

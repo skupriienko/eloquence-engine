@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import Any
 
 from .locales import LocalePack, detect_language, get_locale_pack
+from .rules import _mask_protected
 from .rust_bridge import (
     _AI_SLOP_MARKERS,
     _BUREAUCRATIC_JARGON_MARKERS,
@@ -64,7 +66,11 @@ def _compute_structural_metrics(prose: str, metrics: dict[str, Any], eff_lang: s
     return readability_ari, passive_hits, structural_hits
 
 
-def _collect_line_diagnostics(text: str, pack: LocalePack | None = None) -> list[dict[str, Any]]:
+def _collect_line_diagnostics(
+    text: str,
+    pack: LocalePack | None = None,
+    protected: frozenset[str] = frozenset(),
+) -> list[dict[str, Any]]:
     """Locate exact line numbers for AI-slop, bureaucratic jargon, and custom locale spans."""
     diags: list[dict[str, Any]] = []
     in_code = False
@@ -90,6 +96,8 @@ def _collect_line_diagnostics(text: str, pack: LocalePack | None = None) -> list
             continue
         low = line.lower()
         for marker in (*_AI_SLOP_MARKERS, *extra_slop):
+            if marker.lower() in protected:
+                continue
             if marker.lower() in low:
                 diags.append(
                     {
@@ -100,6 +108,8 @@ def _collect_line_diagnostics(text: str, pack: LocalePack | None = None) -> list
                     }
                 )
         for marker in (*_BUREAUCRATIC_JARGON_MARKERS, *extra_jargon):
+            if marker.lower() in protected:
+                continue
             if marker.lower() in low:
                 diags.append(
                     {
@@ -120,13 +130,16 @@ def audit_human_presentation(
     intent: str = "inform_explain",
     language: str = "auto",
     force_python: bool = False,
+    protect_terms: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Audit human-facing output for cadence, AI-slop, jargon, euphony, cognitive load, and surface budgets."""
     clean = (text or "").strip()
+    scan_text = _mask_protected(clean, protect_terms) if protect_terms else clean
     eff_lang = detect_language(clean, hint=language)
     pack = get_locale_pack(eff_lang)
-    metrics = dict(analyze_prose_fast(clean, force_python=force_python))
+    metrics = dict(analyze_prose_fast(scan_text, force_python=force_python))
     surf = TARGET_SURFACES.get(target_surface, TARGET_SURFACES["ai_chat_response"])
+    protected = frozenset(t.strip().lower() for t in protect_terms if t and t.strip())
 
     issues: list[dict[str, Any]] = []
     score = 100.0
@@ -150,18 +163,35 @@ def audit_human_presentation(
             "diagnostics": [],
         }
 
-    prose_only = _strip_frontmatter_and_code(clean)
+    prose_only = _strip_frontmatter_and_code(scan_text)
     lowered_prose = prose_only.lower()
+    if protected:
+        # Mask protected author/domain terms before counting AI-slop/jargon hits
+        for term in protected:
+            lowered_prose = lowered_prose.replace(term, " ")
+        re_builtin_slop = _count_phrase_hits(
+            lowered_prose,
+            tuple(m for m in _AI_SLOP_MARKERS if m.lower() not in protected),
+        )
+        re_builtin_jargon = _count_phrase_hits(
+            lowered_prose,
+            tuple(m for m in _BUREAUCRATIC_JARGON_MARKERS if m.lower() not in protected),
+        )
+        metrics["ai_slop_hits"] = re_builtin_slop
+        metrics["bureaucratic_jargon_hits"] = re_builtin_jargon
     builtin_slop = {m.lower() for m in _AI_SLOP_MARKERS}
     builtin_jargon = {m.lower() for m in _BUREAUCRATIC_JARGON_MARKERS}
-    locale_slop_hits = _count_phrase_hits(lowered_prose, pack.ai_slop_phrases)
+    locale_slop_hits = _count_phrase_hits(
+        lowered_prose,
+        tuple(p for p in pack.ai_slop_phrases if p.lower() not in protected),
+    )
     extra_locale_slop = _count_phrase_hits(
         lowered_prose,
-        tuple(p for p in pack.ai_slop_phrases if p.lower() not in builtin_slop),
+        tuple(p for p in pack.ai_slop_phrases if p.lower() not in builtin_slop and p.lower() not in protected),
     )
     extra_locale_jargon = _count_phrase_hits(
         lowered_prose,
-        tuple(p for p in pack.jargon_phrases if p.lower() not in builtin_jargon),
+        tuple(p for p in pack.jargon_phrases if p.lower() not in builtin_jargon and p.lower() not in protected),
     )
     if extra_locale_slop > 0:
         metrics["ai_slop_hits"] = int(metrics["ai_slop_hits"]) + extra_locale_slop
@@ -296,5 +326,5 @@ def audit_human_presentation(
         "structural_slop_hits": structural_slop_hits,
         "metrics": metrics,
         "issues": issues,
-        "diagnostics": _collect_line_diagnostics(clean, pack=pack),
+        "diagnostics": _collect_line_diagnostics(clean, pack=pack, protected=protected),
     }

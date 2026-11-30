@@ -142,7 +142,9 @@ _NON_STE_SURFACES: frozenset[str] = frozenset(
         "executive_brief",
     }
 )
-_NON_STE_AUDIENCES: frozenset[str] = frozenset({"close_friend", "conference_audience", "general_web_reader"})
+_NON_STE_AUDIENCES: frozenset[str] = frozenset(
+    {"close_friend", "conference_audience", "general_web_reader", "scientific_reviewer"}
+)
 _NON_STE_INTENTS: frozenset[str] = frozenset({"inspire_storytell", "negotiate_align", "defend_rebut"})
 _NON_STE_DOMAINS: frozenset[str] = frozenset({"public_media", "personal_mentorship", "negotiation_conflict"})
 _STE_DESCRIPTIVE_SURFACES: frozenset[str] = frozenset({"rfc_adr_memo", "github_readme", "research", "ai_chat_response"})

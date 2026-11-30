@@ -11,6 +11,7 @@ from .composer import compose_human_blueprint
 from .fsm import audit_rhetorical_fsm, is_machine_wire_payload
 from .locales import detect_language
 from .polisher import polish_prose
+from .rules import audit_rhetorical_rules, verify_semantic_preservation
 from .ste100 import audit_ste100, resolve_ste100_policy
 from .svg import render_scorecard_svg
 
@@ -105,6 +106,13 @@ def run_eloquence_chain(
 
     stages_executed.append("rhetorical_fsm_and_receipt")
     fsm_report = audit_rhetorical_fsm(polished.text, target_surface=target_surface)
+    rule_audit = audit_rhetorical_rules(
+        polished.text,
+        target_surface=target_surface,
+        intent=intent,
+        language=eff_lang,
+    )
+    preservation = verify_semantic_preservation(raw, polished.text)
     svg = render_scorecard_svg(audit_report)
 
     receipt_body = {
@@ -114,6 +122,8 @@ def run_eloquence_chain(
         "language": eff_lang,
         "audit_score": audit_report["score"],
         "fsm_passed": fsm_report["passed"],
+        "rules_passed": rule_audit["passed"],
+        "preserved": preservation["preserved"],
         "ste100_passed": ste100_report["passed"] if ste100_report is not None else None,
         "polished_sha256": hashlib.sha256(polished.text.encode("utf-8")).hexdigest(),
     }
@@ -127,6 +137,8 @@ def run_eloquence_chain(
         "blueprint": blueprint,
         "ste100": ste100_report,
         "audit": audit_report,
+        "rule_audit": rule_audit,
+        "preservation": preservation,
         "fsm": fsm_report,
         "svg": svg,
         "receipt_sha256": _compute_receipt_sha256(receipt_body),

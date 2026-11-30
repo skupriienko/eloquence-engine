@@ -12,6 +12,7 @@ from .fsm import audit_rhetorical_fsm
 from .locales import list_supported_locales
 from .pipeline import run_eloquence_chain
 from .polisher import polish_prose
+from .rules import audit_rhetorical_rules, select_applicable_rules, verify_semantic_preservation
 from .rust_bridge import benchmark_backends
 from .ste100 import audit_ste100
 from .svg import render_scorecard_svg
@@ -139,6 +140,24 @@ _TOOLS: list[dict[str, Any]] = [
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
+        "name": "eloquence_rules",
+        "description": "Select applicable universal rhetorical rules, audit structural rule violations, or verify semantic preservation.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target_surface": {"type": "string", "default": "ai_chat_response"},
+                "audience": {"type": "string", "default": "peer_colleague"},
+                "intent": {"type": "string", "default": "inform_explain"},
+                "usage_domain": {"type": "string", "default": "engineering_it"},
+                "language": {"type": "string", "default": "auto"},
+                "family": {"type": "string", "default": ""},
+                "text": {"type": "string", "default": ""},
+                "original_text": {"type": "string", "default": ""},
+                "protect_terms": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+    },
+    {
         "name": "eloquence_benchmark",
         "description": "Benchmark Rust C-ABI vs pure Python prose analysis speed.",
         "inputSchema": {
@@ -212,6 +231,31 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         return {"locales": list_supported_locales()}
     if name == "eloquence_catalog":
         return get_taxonomy_catalog()
+    if name == "eloquence_rules":
+        txt = str(args.get("text", ""))
+        orig = str(args.get("original_text", ""))
+        protect = [str(t) for t in (args.get("protect_terms") or [])]
+        res: dict[str, Any] = {
+            "applicable_rules": select_applicable_rules(
+                target_surface=str(args.get("target_surface", "ai_chat_response")),
+                audience=str(args.get("audience", "peer_colleague")),
+                intent=str(args.get("intent", "inform_explain")),
+                usage_domain=str(args.get("usage_domain", "engineering_it")),
+                language=str(args.get("language", "auto")),
+                family=str(args.get("family", "")),
+            )
+        }
+        if txt:
+            res["rule_audit"] = audit_rhetorical_rules(
+                txt,
+                target_surface=str(args.get("target_surface", "ai_chat_response")),
+                intent=str(args.get("intent", "inform_explain")),
+                language=str(args.get("language", "auto")),
+                protect_terms=protect,
+            )
+        if orig and txt:
+            res["preservation"] = verify_semantic_preservation(orig, txt)
+        return res
     if name == "eloquence_benchmark":
         return benchmark_backends(iterations=int(args.get("iterations", 200)))
     raise KeyError(f"Unknown tool: {name}")
@@ -246,7 +290,7 @@ def run_stdio_server() -> None:
                 "result": {
                     "protocolVersion": proto,
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.1.0"},
+                    "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.2.0"},
                 },
             }
         elif method == "ping":

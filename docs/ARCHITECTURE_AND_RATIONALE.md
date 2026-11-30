@@ -1,4 +1,4 @@
-# Architecture and Design Rationale (`eloquence-engine v2.1.0`)
+# Architecture and Design Rationale (`eloquence-engine v2.2.0`)
 
 **Decision (BLUF):** Separate single-pass UTF-8 lexical telemetry (`rust/src/lib.rs`, `std`-only `cdylib`) from 7-axis editorial orchestration, policy-gated `ASD-STE100` verification, and finite-state discourse checking (`src/eloquence_engine/`) with zero external Python runtime dependencies (`dependencies = []`).
 
@@ -20,9 +20,10 @@ flowchart LR
         TAX["taxonomy.py (7 Axes, 16 Surfaces)"]
         LOC["locales.py (10+ LocalePacks)"]
         COMP["composer.py"]
-        POL["polisher.py"]
+        POL["polisher.py (protect_terms)"]
         STE["ste100.py (Context Gate)"]
-        AUD["auditor.py"]
+        RULES["rules.py (60 Rules + Preservation)"]
+        AUD["auditor.py (protect_terms)"]
         FSM["fsm.py (7 Laws + Fuzzer)"]
         PIPE["pipeline.py (6 Stages + SHA-256)"]
         IO["cli.py + mcp_server.py + svg.py"]

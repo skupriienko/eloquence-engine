@@ -1,4 +1,4 @@
-"""eloquence-engine v2.1.0: Universal Python + Rust C-ABI Human Presentation & Rhetoric Engine."""
+"""eloquence-engine v2.2.0: Universal Python + Rust C-ABI Human Presentation & Rhetoric Engine."""
 
 from __future__ import annotations
 
@@ -14,20 +14,30 @@ from .locales import (
 )
 from .pipeline import run_eloquence_chain
 from .polisher import PolishedResult, polish_prose
+from .rules import (
+    UNIVERSAL_RHETORICAL_RULES,
+    RhetoricalRule,
+    audit_rhetorical_rules,
+    select_applicable_rules,
+    verify_semantic_preservation,
+)
 from .rust_bridge import analyze_prose_fast, backend_info, benchmark_backends
 from .ste100 import audit_ste100, resolve_ste100_policy
 from .svg import render_scorecard_svg
 from .taxonomy import get_taxonomy_catalog
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "LocalePack",
     "PolishedResult",
+    "RhetoricalRule",
+    "UNIVERSAL_RHETORICAL_RULES",
     "__version__",
     "analyze_prose_fast",
     "audit_human_presentation",
     "audit_rhetorical_fsm",
+    "audit_rhetorical_rules",
     "audit_ste100",
     "backend_info",
     "benchmark_backends",
@@ -42,4 +52,6 @@ __all__ = [
     "render_scorecard_svg",
     "resolve_ste100_policy",
     "run_eloquence_chain",
+    "select_applicable_rules",
+    "verify_semantic_preservation",
 ]

@@ -12,6 +12,7 @@ from .fsm import audit_rhetorical_fsm
 from .locales import list_supported_locales
 from .pipeline import run_eloquence_chain
 from .polisher import polish_prose
+from .rules import audit_rhetorical_rules, select_applicable_rules, verify_semantic_preservation
 from .rust_bridge import benchmark_backends
 from .ste100 import audit_ste100
 from .svg import render_scorecard_svg
@@ -101,6 +102,18 @@ def main(argv: list[str] | None = None) -> int:
     p_bench.add_argument("--iterations", type=int, default=200)
     p_bench.add_argument("--json", action="store_true")
 
+    p_rules = sub.add_parser("rules", help="Select universal rhetorical rules, audit rules, or verify semantic preservation")
+    p_rules.add_argument("--surface", default="ai_chat_response")
+    p_rules.add_argument("--intent", default="inform_explain")
+    p_rules.add_argument("--domain", default="engineering_it")
+    p_rules.add_argument("--audience", default="peer_colleague")
+    p_rules.add_argument("--language", default="auto")
+    p_rules.add_argument("--family", default="")
+    p_rules.add_argument("--text", default="")
+    p_rules.add_argument("--file", type=Path, default=None)
+    p_rules.add_argument("--preserve-against", default="")
+    p_rules.add_argument("--json", action="store_true")
+
     sub.add_parser("mcp", help="Run stdio JSON-RPC 2.0 MCP server")
 
     args = parser.parse_args(argv)
@@ -189,6 +202,30 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "benchmark":
         print(json.dumps(benchmark_backends(iterations=args.iterations), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "rules":
+        txt = _read_text_or_file(args.text, args.file)
+        out_payload: dict[str, object] = {
+            "applicable_rules": select_applicable_rules(
+                target_surface=args.surface,
+                audience=args.audience,
+                intent=args.intent,
+                usage_domain=args.domain,
+                language=args.language,
+                family=args.family,
+            )
+        }
+        if txt:
+            out_payload["rule_audit"] = audit_rhetorical_rules(
+                txt,
+                target_surface=args.surface,
+                intent=args.intent,
+                language=args.language,
+            )
+            if args.preserve_against:
+                out_payload["preservation"] = verify_semantic_preservation(args.preserve_against, txt)
+        print(json.dumps(out_payload, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "mcp":

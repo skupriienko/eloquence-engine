@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .locales import detect_language, get_locale_pack
@@ -48,11 +49,18 @@ _SAFE_JARGON_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
-def _apply_jargon_replacements(segment: str, removed: list[str]) -> str:
+def _is_protected(span: str, protect_set: frozenset[str]) -> bool:
+    low = span.strip().lower()
+    return any(p in low for p in protect_set)
+
+
+def _apply_jargon_replacements(segment: str, removed: list[str], protect_set: frozenset[str] = frozenset()) -> str:
     updated = segment
     for pat, repl in _SAFE_JARGON_REPLACEMENTS:
         def _sub(match: re.Match[str], target: str = repl) -> str:
             matched = match.group(0)
+            if protect_set and _is_protected(matched, protect_set):
+                return matched
             removed.append(f"{matched} -> {target}")
             if matched and matched[0].isupper() and target:
                 return target[0].upper() + target[1:]
@@ -67,12 +75,14 @@ def polish_prose(
     *,
     language: str = "auto",
     replace_jargon: bool = False,
+    protect_terms: Sequence[str] = (),
 ) -> PolishedResult:
     """Strip RLHF throat-clearing openers/closers and optional safe jargon while preserving frontmatter and code fences."""
     raw = text or ""
     if not raw.strip():
         return PolishedResult(text=raw, language="en", removed_spans=(), changed=False)
 
+    protect_set = frozenset((t or "").strip().lower() for t in protect_terms if (t or "").strip())
     lang = detect_language(raw, hint=language)
     pack = get_locale_pack(lang)
 
@@ -90,28 +100,28 @@ def polish_prose(
 
     for pat in (*_COMMON_OPENERS, *pack.opener_patterns):
         m = re.match(pat, parts[0], flags=re.IGNORECASE)
-        if m:
+        if m and not (protect_set and _is_protected(m.group(0), protect_set)):
             removed.append(m.group(0).strip())
             parts[0] = parts[0][m.end() :]
 
     if len(parts) == 1:
         for pat in (*_COMMON_CLOSERS, *pack.closer_patterns):
             m = re.search(pat, parts[0], flags=re.IGNORECASE)
-            if m:
+            if m and not (protect_set and _is_protected(m.group(0), protect_set)):
                 removed.append(m.group(0).strip())
                 parts[0] = parts[0][: m.start()].rstrip()
     elif len(parts) % 2 == 1 and parts[-1].strip():
         tail_prose = parts[-1]
         for pat in (*_COMMON_CLOSERS, *pack.closer_patterns):
             m = re.search(pat, tail_prose, flags=re.IGNORECASE)
-            if m:
+            if m and not (protect_set and _is_protected(m.group(0), protect_set)):
                 removed.append(m.group(0).strip())
                 tail_prose = tail_prose[: m.start()].rstrip()
         parts[-1] = tail_prose
 
     if replace_jargon:
         for idx in range(0, len(parts), 2):
-            parts[idx] = _apply_jargon_replacements(parts[idx], removed)
+            parts[idx] = _apply_jargon_replacements(parts[idx], removed, protect_set)
 
     rebuilt = parts[0].lstrip()
     if len(parts) > 1:

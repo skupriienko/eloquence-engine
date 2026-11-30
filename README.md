@@ -4,11 +4,11 @@
 [![Rust: 2021 cdylib](https://img.shields.io/badge/rust-cdylib%20%2B%20std-orange.svg)](rust/Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
-[![MCP: 10 Stdio Tools](https://img.shields.io/badge/MCP-10%20Stdio%20Tools-6366f1.svg)](#mcp-server-setup)
+[![MCP: 11 Stdio Tools](https://img.shields.io/badge/MCP-11%20Stdio%20Tools-6366f1.svg)](#mcp-server-setup)
 
 **Stop shipping robotic AI prose. Lint, polish, and structure human-facing text in `< 90 µs` with zero dependencies.**
 
-LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.1.0`)** pairs a zero-dependency **Rust C-ABI UTF-8 scanner** with a **Python 7-axis control plane** and a **10-tool Stdio MCP server**. It strips AI filler deterministically, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **16 surfaces** and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
+LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.2.0`)** pairs a zero-dependency **Rust C-ABI UTF-8 scanner** with a **Python 7-axis control plane**, **60 universal rhetorical rules across 12 families**, **semantic preservation checks**, and an **11-tool Stdio MCP server**. It strips AI filler deterministically while honoring `protect_terms`, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **16 surfaces** and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
 
 **[Try Live in Browser](https://skupriienko.github.io/#tab-eloquence)** · **[10-Second Install](#installation)** · **[MCP Server Setup](#mcp-server-setup)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
 
@@ -32,7 +32,7 @@ We must use an outbox to eliminate dropped webhooks. Latency dropped from 420 ms
 
 ---
 
-## Architecture (`v2.1.0`)
+## Architecture (`v2.2.0`)
 
 ```mermaid
 flowchart TD

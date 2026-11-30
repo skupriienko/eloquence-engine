@@ -2,12 +2,12 @@
 name: eloquence-engine
 description: Universal human-presentation, classical rhetoric, cadence, euphony, context-gated ASD-STE100, and 7-Law FSM engine (Python + Rust C-ABI) for human-facing AI output.
 tags: [eloquence, rhetoric, human-presentation, writing, anti-slop, ste100, rust, mcp]
-version: "2.1.0"
+version: "2.2.0"
 ---
 
-# Eloquence Engine (`v2.1.0`)
+# Eloquence Engine (`v2.2.0`)
 
-Use `eloquence_engine` (Python API, CLI, or 10-tool stdio MCP server) whenever an AI workflow produces text intended **for human readers** across 8 usage domains, 8 audience archetypes, 8 intents, 16 target surfaces, and 10+ languages.
+Use `eloquence_engine` (Python API, CLI, or 11-tool stdio MCP server) whenever an AI workflow produces text intended **for human readers** across 8 usage domains, 8 audience archetypes, 8 intents, 16 target surfaces, 60 universal rhetorical rules, and 10+ languages.
 
 ```mermaid
 flowchart LR
@@ -24,4 +24,5 @@ flowchart LR
 - **Audit:** `eloquence-engine audit --file draft.md --target email --json`
 - **Context-Gated STE-100:** `eloquence-engine ste100 --file runbook.md --target docs_runbook --enforce-context-gate --json`
 - **6-Stage Chain:** `eloquence-engine chain --file memo.md --target rfc_adr_memo --json`
-- **MCP (`10` tools):** `eloquence-engine mcp` (`eloquence_plan`, `eloquence_audit`, `eloquence_polish`, `eloquence_ste100`, `eloquence_fsm`, `eloquence_chain`, `eloquence_svg`, `eloquence_locales`, `eloquence_catalog`, `eloquence_benchmark`)
+- **Rules & Preservation:** `eloquence-engine rules --surface rfc_adr_memo --file draft.md --preserve-against orig.md --json`
+- **MCP (`11` tools):** `eloquence-engine mcp` (`eloquence_plan`, `eloquence_audit`, `eloquence_polish`, `eloquence_ste100`, `eloquence_fsm`, `eloquence_chain`, `eloquence_rules`, `eloquence_svg`, `eloquence_locales`, `eloquence_catalog`, `eloquence_benchmark`)

@@ -418,7 +418,7 @@ def test_pipeline_6_stage_chain_and_wire_bypass() -> None:
 def test_mcp_v2_1_10_tools_and_cli_subcommands() -> None:
     from eloquence_engine import __version__
 
-    assert __version__ == "2.1.0"
+    assert __version__ == "2.2.0"
 
     requests_payload = "\n".join(
         [
@@ -457,9 +457,9 @@ def test_mcp_v2_1_10_tools_and_cli_subcommands() -> None:
     responses = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
     assert len(responses) == 6
     assert responses[0]["result"]["protocolVersion"] == "2025-11-25"
-    assert responses[0]["result"]["serverInfo"]["version"] == "2.1.0"
+    assert responses[0]["result"]["serverInfo"]["version"] == "2.2.0"
     assert responses[1]["result"] == {}
-    assert len(responses[2]["result"]["tools"]) == 10
+    assert len(responses[2]["result"]["tools"]) == 11
     assert responses[3]["result"]["isError"] is False
     assert responses[4]["result"]["isError"] is True
     assert responses[5]["error"]["code"] == -32601
@@ -468,6 +468,7 @@ def test_mcp_v2_1_10_tools_and_cli_subcommands() -> None:
         ["ste100", "--text", "Open the valve.", "--json"],
         ["fsm", "--text", "Decision: Ship it. Evidence: 19 ms. Next step: Deploy.", "--json"],
         ["chain", "--text", "Certainly! Use the valve. I hope this helps!", "--json"],
+        ["rules", "--surface", "rfc_adr_memo", "--json"],
     ):
         cli_res = subprocess.run(
             [sys.executable, "-m", "eloquence_engine.cli", *args],
@@ -479,3 +480,112 @@ def test_mcp_v2_1_10_tools_and_cli_subcommands() -> None:
         )
         assert cli_res.returncode == 0, cli_res.stderr
         assert isinstance(json.loads(cli_res.stdout), dict)
+
+
+def test_universal_rhetorical_rules_registry_and_selection() -> None:
+    from eloquence_engine import (
+        UNIVERSAL_RHETORICAL_RULES,
+        audit_rhetorical_rules,
+        select_applicable_rules,
+        verify_semantic_preservation,
+    )
+
+    assert len(UNIVERSAL_RHETORICAL_RULES) >= 60
+    families = {r.family for r in UNIVERSAL_RHETORICAL_RULES}
+    assert len(families) == 12
+
+    selected = select_applicable_rules(
+        target_surface="speech",
+        audience="conference_audience",
+        intent="inspire_storytell",
+        language="en",
+    )
+    assert len(selected) >= 5
+    assert all("rule_id" in item and "axiom" in item for item in selected)
+    assert callable(audit_rhetorical_rules)
+    assert callable(verify_semantic_preservation)
+
+
+def test_rhetorical_rules_detectors_protect_terms_and_preservation() -> None:
+    from eloquence_engine import (
+        audit_human_presentation,
+        audit_rhetorical_rules,
+        polish_prose,
+        verify_semantic_preservation,
+    )
+
+    slop = (
+        "Why didn't you fix the fast, reliable, and scalable gateway? "
+        "Experts agree this is the best-in-class solution.\n\n"
+        "- **Speed:** Fast execution.\n"
+        "- **Scale:** High throughput.\n"
+        "- **Trust:** Zero errors.\n\n"
+        "In conclusion, it is clear that this works."
+    )
+    rule_rep = audit_rhetorical_rules(slop, target_surface="article", intent="inform_explain", language="en")
+    assert rule_rep["passed"] is False
+    triggered = {f["rule"] for f in rule_rep["findings"]}
+    assert "rule_of_three_padding" in triggered
+    assert "weasel_vague_attribution" in triggered
+    assert "bold_lead_in_bullet_monotony" in triggered
+    assert "sycophantic_wrapup_closer" in triggered
+    assert "superlative_without_proof" in triggered
+
+    protected_text = "We delve into the game-changer architecture for 19 ms latency."
+    rep_unprotected = audit_human_presentation(protected_text, target_surface="article", language="en")
+    rep_protected = audit_human_presentation(
+        protected_text,
+        target_surface="article",
+        language="en",
+        protect_terms=("delve", "game-changer"),
+    )
+    assert rep_unprotected["metrics"]["ai_slop_hits"] >= 2
+    assert rep_protected["metrics"]["ai_slop_hits"] == 0
+
+    pol_protected = polish_prose(protected_text, language="en", protect_terms=("delve", "game-changer"))
+    assert "delve" in pol_protected.text
+    assert "game-changer" in pol_protected.text
+
+    orig = "The worker never dropped `auth_token` and cut latency from 420 ms to 19 ms (37.4%)."
+    good_edit = "The worker never dropped `auth_token`; latency dropped from 420 ms to 19 ms (37.4%)."
+    bad_edit = "The worker dropped the token; latency improved to 40%."
+    assert verify_semantic_preservation(orig, good_edit)["preserved"] is True
+    bad_pres = verify_semantic_preservation(orig, bad_edit)
+    assert bad_pres["preserved"] is False
+    assert bad_pres["missing_numbers"]
+    assert bad_pres["missing_negations"]
+    assert bad_pres["missing_code_spans"]
+
+
+def test_mcp_eloquence_rules_tool_call() -> None:
+    payload = "\n".join(
+        [
+            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}}),
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 2,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "eloquence_rules",
+                        "arguments": {"target_surface": "rfc_adr_memo", "text": "In conclusion, utilize X."},
+                    },
+                }
+            ),
+        ]
+    )
+    proc = subprocess.run(
+        [sys.executable, "-m", "eloquence_engine.cli", "mcp"],
+        input=payload + "\n",
+        capture_output=True,
+        text=True,
+        timeout=15,
+        shell=False,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+    resps = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
+    assert resps[1]["result"]["isError"] is False
+    tool_data = json.loads(resps[1]["result"]["content"][0]["text"])
+    assert len(tool_data["applicable_rules"]) >= 5
+    assert "rule_audit" in tool_data
