@@ -2,6 +2,11 @@
 
 All notable changes to `eloquence-engine` appear in this file.
 
+## [2.3.0] - 2026-12-01
+
+### Added
+- **Encyclopedic Article Target Surface (`taxonomy.py`, `composer.py`, `ste100.py`, `rules.py`, `fsm.py`):** Added `encyclopedic_article` as the 17th target surface (`max_words=2500`, `min_sigma=2.0`, `Genus-Differentia definition lead -> chronological/thematic synthesis -> verified bibliography`), routed to specialist profile `encyclopedic_entry`, disabled `ASD-STE100` restriction on reference entries, and added `URR-061` (`Genus-Differentia Encyclopedic Lead`) and `URR-062` (`Third-Person Encyclopedic Neutrality`) with deterministic `encyclopedic_neutrality_violation` and `encyclopedic_missing_definition_lead` detectors.
+
 ## [2.2.0] - 2026-11-30
 
 ### Added

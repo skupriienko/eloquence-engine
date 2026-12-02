@@ -1,14 +1,14 @@
 # eloquence-engine
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Rust: 2021 cdylib](https://img.shields.io/badge/rust-cdylib%20%2B%20std-orange.svg)](rust/Cargo.toml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust: 2021 safe](https://img.shields.io/badge/rust-forbid(unsafe_code)-orange.svg)](rust/Cargo.toml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0%20(pure%20stdlib)-10b981.svg)](#installation)
 [![MCP: 11 Stdio Tools](https://img.shields.io/badge/MCP-11%20Stdio%20Tools-6366f1.svg)](#mcp-server-setup)
 
 **Stop shipping robotic AI prose. Lint, polish, and structure human-facing text in `< 90 µs` with zero dependencies.**
 
-LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.2.0`)** pairs a zero-dependency **Rust C-ABI UTF-8 scanner** with a **Python 7-axis control plane**, **60 universal rhetorical rules across 12 families**, **semantic preservation checks**, and an **11-tool Stdio MCP server**. It strips AI filler deterministically while honoring `protect_terms`, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **16 surfaces** and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
+LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.3.0`)** pairs a zero-dependency **pure-safe-Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** (`eloquence-rs --worker`) with a **Python 7-axis control plane**, **62 universal rhetorical rules across 12 families**, **semantic preservation checks**, and an **11-tool Stdio MCP server**. It strips AI filler deterministically while honoring `protect_terms`, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **17 surfaces** (including `encyclopedic_article`) and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
 
 **[Try Live in Browser](https://skupriienko.github.io/#tab-eloquence)** · **[10-Second Install](#installation)** · **[MCP Server Setup](#mcp-server-setup)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
 
@@ -32,7 +32,7 @@ We must use an outbox to eliminate dropped webhooks. Latency dropped from 420 ms
 
 ---
 
-## Architecture (`v2.2.0`)
+## Architecture (`v2.3.0`)
 
 ```mermaid
 flowchart TD
@@ -42,18 +42,18 @@ flowchart TD
     PLAN --> POL["polish_prose(replace_jargon=True)"]
     POL --> STE{"English Technical Spec?"}
     STE -->|"Yes (docs_runbook / rfc_adr_memo)"| CHECK["audit_ste100() Issue 9 Gate"]
-    STE -->|"No (Speech / Narrative / Non-EN)"| RUST["Rust C-ABI Scalar Scanner (O(N) UTF-8 + CJK)"]
+    STE -->|"No (Speech / Narrative / Non-EN)"| RUST["Pure-Safe-Rust Scalar Scanner (O(N) UTF-8 + CJK)"]
     CHECK --> RUST
     RUST --> FSM["audit_rhetorical_fsm() + Scorecard SVG + SHA-256 Receipt"]
 ```
 
 ```mermaid
 flowchart LR
-    CORE["Rust C-ABI Kernel (eloquence_rs)"] --> BRIDGE["ctypes Bridge + 1:1 Python Fallback"]
+    CORE["Pure-Safe-Rust Worker (eloquence-rs --worker)"] --> BRIDGE["rust_core Bridge + 1:1 Python Fallback"]
     LOC["10+ LocalePacks (en, uk, es, fr, de, pt, it, ja, zh, ar + Custom)"] --> BRIDGE
     BRIDGE --> API["Python SDK (plan, audit, polish, ste100, fsm, chain, svg)"]
     API --> CLI["CLI (eloquence-engine)"]
-    API --> MCP["10-Tool Stdio JSON-RPC 2.0 MCP Server"]
+    API --> MCP["11-Tool Stdio JSON-RPC 2.0 MCP Server"]
 ```
 
 ---
@@ -66,7 +66,7 @@ Install directly from GitHub in one command (`Python 3.10+`, `dependencies = []`
 pip install "git+https://github.com/skupriienko/eloquence-engine.git"
 ```
 
-For local development with the optional zero-crate Rust `cdylib` accelerator:
+For local development with the optional zero-crate pure-safe-Rust worker (`eloquence-rs`):
 
 ```bash
 git clone https://github.com/skupriienko/eloquence-engine.git
@@ -157,7 +157,7 @@ Add `eloquence-engine` to Claude Code, Cursor, Windsurf, or any JSON-RPC 2.0 MCP
 | MCP Tool | Purpose |
 | :--- | :--- |
 | `eloquence_plan` | 7-axis blueprint + `ste100_policy` |
-| `eloquence_audit` | Rust C-ABI cadence & slop audit |
+| `eloquence_audit` | Pure-safe-Rust cadence & slop audit |
 | `eloquence_polish` | Strip AI filler outside code fences |
 | `eloquence_ste100` | Context-gated ASD-STE100 check |
 | `eloquence_fsm` | 7-Law Rhetorical FSM check |
@@ -168,7 +168,7 @@ Add `eloquence-engine` to Claude Code, Cursor, Windsurf, or any JSON-RPC 2.0 MCP
 | `eloquence_svg` | Render light-atelier SVG scorecard |
 | `eloquence_locales` | List 10+ built-in and custom locales |
 | `eloquence_catalog` | Return 7-axis taxonomy catalog |
-| `eloquence_benchmark` | Compare Rust C-ABI vs Python speed |
+| `eloquence_benchmark` | Compare Pure-Safe-Rust worker vs Python speed |
 
 ---
 

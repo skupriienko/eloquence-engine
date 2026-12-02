@@ -140,6 +140,7 @@ _NON_STE_SURFACES: frozenset[str] = frozenset(
         "website",
         "legal_forensic_brief",
         "executive_brief",
+        "encyclopedic_article",
     }
 )
 _NON_STE_AUDIENCES: frozenset[str] = frozenset(

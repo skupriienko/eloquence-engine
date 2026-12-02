@@ -1,10 +1,19 @@
 [package]
 name = "eloquence-rs"
-version = "2.0.0"
+version = "2.3.0"
 edition = "2021"
-license = "MIT"
-description = "Zero-dependency Rust C-ABI multilingual prose, CJK, cadence, euphony, and anti-slop scanner"
+license = "Apache-2.0"
+description = "Zero-dependency pure-safe-Rust multilingual prose, CJK, cadence, euphony, and anti-slop scanner"
 
 [lib]
 name = "eloquence_rs"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
+
+[[bin]]
+name = "eloquence-rs"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

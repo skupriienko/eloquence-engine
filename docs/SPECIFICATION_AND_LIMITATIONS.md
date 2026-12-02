@@ -1,12 +1,12 @@
-# Specification and Fundamental Limitations (`eloquence-engine v2.2.0`)
+# Specification and Fundamental Limitations (`eloquence-engine v2.3.0`)
 
-**Scope:** Normative specification for the 7-axis taxonomy, 25 prose metrics, 60 universal rhetorical rules across 12 families, `protect_terms` and semantic preservation invariants, context-gated `ASD-STE100` Issue 9 verifier, 7-Law Rhetorical FSM, 6-stage pipeline, and 11-tool JSON-RPC 2.0 MCP server.
+**Scope:** Normative specification for the 7-axis taxonomy, 25 prose metrics, 62 universal rhetorical rules across 12 families, `protect_terms` and semantic preservation invariants, context-gated `ASD-STE100` Issue 9 verifier, 7-Law Rhetorical FSM, 6-stage pipeline, and 11-tool JSON-RPC 2.0 MCP server.
 
 ---
 
-## 1. 7-Axis Taxonomy & 16 Canonical Target Surfaces
+## 1. 7-Axis Taxonomy & 17 Canonical Target Surfaces
 
-`compose_human_blueprint()` resolves **8 usage domains**, **8 audience archetypes**, **8 intents**, **16 target surfaces**, **4 interpersonal modes**, **4 task modes**, and **8 classical/meta rhetorical canons**:
+`compose_human_blueprint()` resolves **8 usage domains**, **8 audience archetypes**, **8 intents**, **17 target surfaces**, **4 interpersonal modes**, **4 task modes**, and **8 classical/meta rhetorical canons**:
 
 ### Technical Surfaces (`ASD-STE100` Enabled in English)
 
@@ -38,7 +38,7 @@
 
 ## 2. Prose Metrics & Audit Scoring (`auditor.py`)
 
-`audit_human_presentation()` passes prose through `analyze_prose_fast()` (Rust `libeloquence_rs.so` or 1:1 Python fallback) and computes 25 core metrics plus `locale_slop_hits`, `readability_ari`, `passive_voice_hits`, `structural_slop_hits`, and `cognitive_load_index`.
+`audit_human_presentation()` passes prose through `analyze_prose_fast()` (pure-safe-Rust `eloquence-rs --worker` or 1:1 Python fallback) and computes 25 core metrics plus `locale_slop_hits`, `readability_ari`, `passive_voice_hits`, `structural_slop_hits`, and `cognitive_load_index`.
 
 1. Start at `score = 100.0`.
 2. Subtract `min(40, ai_slop_hits * 12)` (`high`), `min(30, bureaucratic_jargon_hits * 10)` (`high`), `min(15, euphony_clashes * 5)` (`medium`), `10` for low cadence burstiness when `sentences >= 5` (`medium`), `min(12, long_paragraphs * 6)` for paragraphs `> 95` words (`medium`), `min(12, structural_slop_hits * 6)` (`medium`), `8` for skipped headings or surface length overflow (`> 1.5 * max_words`), and `min(10, passive_voice_hits * 3)` when `passive_voice_hits > 3`.

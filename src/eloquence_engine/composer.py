@@ -25,6 +25,8 @@ def _recommend_specialist_profile(
     ste100_policy: dict[str, Any],
 ) -> str:
     """Resolve the narrow specialist prose profile for the 7-axis context."""
+    if target_surface == "encyclopedic_article":
+        return "encyclopedic_entry"
     if usage_domain == "science_encyclopedia" or target_surface == "research" or audience == "scientific_reviewer":
         return "scientific_manuscript"
     if ste100_policy.get("applicable"):
@@ -86,6 +88,39 @@ def compose_human_blueprint(
         ste100_policy=ste100_policy,
     )
 
+    is_encyclopedic = eff_surface == "encyclopedic_article"
+    opening_rule = (
+        "Open directly with a formal Genus + Differentia definition ([Headword] — [genus], [differentia]); "
+        "zero narrative hooks, rhetorical questions, or first-person pronouns."
+        if is_encyclopedic
+        else aud["opening"]
+    )
+    throughline_rule = (
+        "Synthesize verified chronology, institutional facts, and primary/secondary sources neutrally without editorializing."
+        if is_encyclopedic
+        else "Distill the single core message into <= 15 words before drafting body paragraphs."
+    )
+    framing_rule = (
+        "Definition (Genus + Differentia) -> Chronological / Thematic Synthesis -> Verified Bibliography"
+        if is_encyclopedic
+        else "Evidence (observed metrics/facts) -> Mechanism (why it happened) -> Human Takeaway / Next Decision"
+    )
+    checklist = (
+        [
+            "Open with an exact Genus + Differentia definition; never use hooks or 1st/2nd-person pronouns.",
+            "Replace evaluative adjectives and verbless copulas with verified facts and active finite verbs.",
+            "Remove AI-slop throat-clearing, bureaucratic jargon, and phonotactic euphony clashes.",
+            "Verify every date, number, negation, and bibliographic entry against primary sources.",
+        ]
+        if is_encyclopedic
+        else [
+            "Open with hook, scene, or BLUF verdict matching audience relationship.",
+            "State Evidence -> Mechanism -> Human Takeaway / Decision explicitly.",
+            "Remove AI-slop throat-clearing, bureaucratic jargon, and monotone sentence streaks.",
+            "Respect machine-only boundary (never rewrite JSON-RPC, Protobuf, SQL, or hashes).",
+        ]
+    )
+
     return {
         "passed": True,
         "context": {
@@ -101,9 +136,13 @@ def compose_human_blueprint(
         "ste100_policy": ste100_policy,
         "applicable_rules": applicable_rules[:8],
         "recommended_canon": dom["default_canon"],
-        "tone_and_stance": aud["tone"],
-        "opening_hook_rule": aud["opening"],
-        "throughline_rule": "Distill the single core message into <= 15 words before drafting body paragraphs.",
+        "tone_and_stance": (
+            "Neutral, impersonal third-person reference authority; zero panegyrics or filler."
+            if is_encyclopedic
+            else aud["tone"]
+        ),
+        "opening_hook_rule": opening_rule,
+        "throughline_rule": throughline_rule,
         "intent_contract": goal_desc,
         "locale_guidance": locale.guidance,
         "formatting_ergonomics": {
@@ -114,14 +153,9 @@ def compose_human_blueprint(
             "whitespace_rule": "Cap narrative paragraphs at 3-5 sentences (<= 95 words); isolate key numbers and decisions.",
         },
         "results_conclusions_rule": {
-            "framing": "Evidence (observed metrics/facts) -> Mechanism (why it happened) -> Human Takeaway / Next Decision",
+            "framing": framing_rule,
             "key_results_provided": list(key_results or []),
             "conclusions_provided": list(conclusions or []),
         },
-        "quality_checklist": [
-            "Open with hook, scene, or BLUF verdict matching audience relationship.",
-            "State Evidence -> Mechanism -> Human Takeaway / Decision explicitly.",
-            "Remove AI-slop throat-clearing, bureaucratic jargon, and monotone sentence streaks.",
-            "Respect machine-only boundary (never rewrite JSON-RPC, Protobuf, SQL, or hashes).",
-        ],
+        "quality_checklist": checklist,
     }

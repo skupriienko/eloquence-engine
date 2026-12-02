@@ -1,4 +1,6 @@
-//! Zero-dependency Rust C-ABI kernel for `eloquence-engine v2.0.0`.
+#![forbid(unsafe_code)]
+
+//! Zero-dependency pure-safe-Rust kernel for `eloquence-engine v2.3.0`.
 //!
 //! Single-pass UTF-8 scalar analysis of global human-facing prose:
 //! - Strips YAML frontmatter and fenced Markdown code blocks
@@ -6,8 +8,6 @@
 //! - Counts headings, bullets, pipe tables, em-dashes, and paragraphs
 //! - Computes sentence-length mean, standard deviation (burstiness), and monotone streaks
 //! - Detects multilingual AI-slop, bureaucratic jargon/calques, and phonotactic/repetition clashes
-
-use std::slice;
 
 const AI_SLOP_MARKERS: &[&str] = &[
     "certainly!",
@@ -490,37 +490,6 @@ pub fn analyze_prose_json(input: &str) -> String {
         m.abstract_noun_hits,
         m.concrete_markers,
     )
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn eloquence_analyze_utf8(
-    ptr: *const u8,
-    len: usize,
-    out_len: *mut usize,
-) -> *mut u8 {
-    if out_len.is_null() {
-        return std::ptr::null_mut();
-    }
-    let input = if ptr.is_null() || len == 0 {
-        ""
-    } else {
-        let bytes = slice::from_raw_parts(ptr, len);
-        std::str::from_utf8(bytes).unwrap_or("")
-    };
-    let json = analyze_prose_json(input);
-    let mut boxed = json.into_bytes().into_boxed_slice();
-    *out_len = boxed.len();
-    let raw = boxed.as_mut_ptr();
-    std::mem::forget(boxed);
-    raw
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn eloquence_free_buf(ptr: *mut u8, len: usize) {
-    if !ptr.is_null() && len > 0 {
-        let slice_ptr = std::ptr::slice_from_raw_parts_mut(ptr, len);
-        drop(Box::from_raw(slice_ptr));
-    }
 }
 
 #[cfg(test)]

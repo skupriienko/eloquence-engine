@@ -1,4 +1,4 @@
-"""Zero-dependency stdio JSON-RPC 2.0 MCP server for `eloquence-engine v2.1.0`."""
+"""Zero-dependency stdio JSON-RPC 2.0 MCP server for `eloquence-engine v2.3.0`."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ _TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "eloquence_audit",
-        "description": "Audit human-facing prose with the Rust C-ABI multilingual cadence, slop, jargon, readability, and euphony scanner.",
+        "description": "Audit human-facing prose with the Pure-Safe-Rust multilingual cadence, slop, jargon, readability, and euphony scanner.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -159,7 +159,7 @@ _TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "eloquence_benchmark",
-        "description": "Benchmark Rust C-ABI vs pure Python prose analysis speed.",
+        "description": "Benchmark Pure-Safe-Rust worker vs pure Python prose analysis speed.",
         "inputSchema": {
             "type": "object",
             "properties": {"iterations": {"type": "integer", "default": 200}},
@@ -290,7 +290,7 @@ def run_stdio_server() -> None:
                 "result": {
                     "protocolVersion": proto,
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.2.0"},
+                    "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.3.0"},
                 },
             }
         elif method == "ping":

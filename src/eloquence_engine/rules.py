@@ -1,4 +1,4 @@
-"""Universal Clean-Room Rhetorical Rules, Structural Detectors & Semantic Preservation (`eloquence-engine v2.2.0`)."""
+"""Universal Clean-Room Rhetorical Rules, Structural Detectors & Semantic Preservation (`eloquence-engine v2.3.0`)."""
 
 from __future__ import annotations
 
@@ -73,6 +73,7 @@ _ALL_WRITTEN: tuple[str, ...] = (
     "article",
     "book",
     "research",
+    "encyclopedic_article",
     "ai_chat_response",
     "website",
     "github_readme",
@@ -92,15 +93,15 @@ UNIVERSAL_RHETORICAL_RULES: tuple[RhetoricalRule, ...] = (
     _rule(5, "classical_arrangement", "Place Key Insight in Sentence Clausula", "Land the highest-value concept at the closing stress position of key sentences.", "Trailing off on weak prepositional modifiers.", ("speech", "article", "book", "social_media_post"), ("inspire_storytell", "inform_explain"), ("all",), "clausula_stress_check", "medium"),
     # 2. forensic_inquiry (5)
     _rule(6, "forensic_inquiry", "One Fact Per Inquiry Question", "Split compound audit questions into atomic single-fact checks.", "Asking multi-clause questions that invite evasion.", ("legal_forensic_brief", "rfc_adr_memo", "ai_chat_response"), ("defend_rebut", "review_critique"), ("all",), "single_claim_atomicity", "high"),
-    _rule(7, "forensic_inquiry", "Extrinsic Evidence Before Analogy", "Logs, contracts, and primary measurements anchor interpretive analogies.", "Masking missing metrics with metaphors.", ("research", "rfc_adr_memo", "executive_brief", "legal_forensic_brief"), ("persuade_decide", "defend_rebut", "synthesise_research"), ("all",), "citation_evidence_guard", "high"),
+    _rule(7, "forensic_inquiry", "Extrinsic Evidence Before Analogy", "Logs, contracts, and primary measurements anchor interpretive analogies.", "Masking missing metrics with metaphors.", ("research", "encyclopedic_article", "rfc_adr_memo", "executive_brief", "legal_forensic_brief"), ("persuade_decide", "defend_rebut", "synthesise_research"), ("all",), "citation_evidence_guard", "high"),
     _rule(8, "forensic_inquiry", "Stop When the Point Is Won", "Cut redundant summary paragraphs once the decisive proof lands.", "Over-explaining after establishing the point.", ("legal_forensic_brief", "email", "ai_chat_response"), ("defend_rebut", "persuade_decide"), ("all",), "paragraph_word_ceiling", "medium"),
-    _rule(9, "forensic_inquiry", "Measured Restraint in High-Stakes Indictments", "Calm factual precision carries higher authority than dramatic adjectives.", "Inflating severe findings with exclamation marks.", ("legal_forensic_brief", "executive_brief", "research"), ("defend_rebut", "inform_explain"), ("all",), "significance_inflation", "high"),
+    _rule(9, "forensic_inquiry", "Measured Restraint in High-Stakes Indictments", "Calm factual precision carries higher authority than dramatic adjectives.", "Inflating severe findings with exclamation marks.", ("legal_forensic_brief", "executive_brief", "research", "encyclopedic_article"), ("defend_rebut", "inform_explain", "synthesise_research"), ("all",), "significance_inflation", "high"),
     _rule(10, "forensic_inquiry", "Preempt Major Objections Systematically", "Address known institutional or technical risks in a dedicated trade-offs section.", "Ignoring obvious objections hoping reviewers miss them.", ("rfc_adr_memo", "legal_forensic_brief", "research"), ("persuade_decide", "defend_rebut"), ("all",), "steelman_concession_check", "high"),
     # 3. logical_proof (5)
-    _rule(11, "logical_proof", "Freeze Exact Thesis (Law of Identity)", "Keep the central proposition and key terms invariant throughout the text.", "Silently shifting terms mid-argument.", ("rfc_adr_memo", "research", "legal_forensic_brief", "article"), ("defend_rebut", "persuade_decide"), ("all",), "throughline_lock", "high"),
+    _rule(11, "logical_proof", "Freeze Exact Thesis (Law of Identity)", "Keep the central proposition and key terms invariant throughout the text.", "Silently shifting terms mid-argument.", ("rfc_adr_memo", "research", "encyclopedic_article", "legal_forensic_brief", "article"), ("defend_rebut", "persuade_decide", "synthesise_research"), ("all",), "throughline_lock", "high"),
     _rule(12, "logical_proof", "Zero Self-Contradiction", "Ensure summary promises match detailed constraints and breaking-change notes.", "Promising zero impact while removing flags.", ("rfc_adr_memo", "docs_runbook", "executive_brief"), ("inform_explain", "persuade_decide", "review_critique"), ("all",), "negation_consistency_check", "high"),
-    _rule(13, "logical_proof", "Sufficient Reason for Normative Claims", "Attach empirical numbers or deductive premises to every superiority claim.", "Asserting 'X is faster' with no baseline.", ("research", "rfc_adr_memo", "executive_brief", "website"), ("persuade_decide", "synthesise_research"), ("all",), "superlative_without_proof", "high"),
-    _rule(14, "logical_proof", "Single-Basis MECE Classification", "Partition lists and tables along one shared classification criterion.", "Mixing languages, cloud hosts, and teams in one column.", ("rfc_adr_memo", "presentation", "research", "executive_brief"), ("inform_explain", "synthesise_research"), ("all",), "mece_axis_check", "medium"),
+    _rule(13, "logical_proof", "Sufficient Reason for Normative Claims", "Attach empirical numbers or deductive premises to every superiority claim.", "Asserting 'X is faster' with no baseline.", ("research", "encyclopedic_article", "rfc_adr_memo", "executive_brief", "website"), ("persuade_decide", "synthesise_research"), ("all",), "superlative_without_proof", "high"),
+    _rule(14, "logical_proof", "Single-Basis MECE Classification", "Partition lists and tables along one shared classification criterion.", "Mixing languages, cloud hosts, and teams in one column.", ("rfc_adr_memo", "presentation", "research", "encyclopedic_article", "executive_brief"), ("inform_explain", "synthesise_research"), ("all",), "mece_axis_check", "medium"),
     _rule(15, "logical_proof", "Steelman Before Refutation", "State the strongest version of an opposing view before refuting its weak premise.", "Attacking a weak caricature.", ("rfc_adr_memo", "legal_forensic_brief", "article"), ("defend_rebut", "review_critique"), ("all",), "steelman_concession_check", "high"),
     # 4. narrative_tension (5)
     _rule(16, "narrative_tension", "Single Throughline <= 15 Words", "Every essay, talk, or post must serve one memorable core idea.", "Cramming three unrelated announcements into one post.", ("speech", "social_media_post", "article", "presentation"), ("inspire_storytell", "persuade_decide"), ("all",), "throughline_lock", "high"),
@@ -128,21 +129,21 @@ UNIVERSAL_RHETORICAL_RULES: tuple[RhetoricalRule, ...] = (
     _rule(35, "visual_assertion", "Avoid Bold-Lead-In Bullet Monotony", "Do not format every paragraph as '- **Aspect:** explanation'.", "Stacking 5+ consecutive bold-prefixed bullets.", ("article", "book", "social_media_post", "email"), ("inform_explain", "inspire_storytell"), ("all",), "bold_lead_in_bullet_monotony", "high"),
     # 8. cognitive_economy_cohesion (5)
     _rule(36, "cognitive_economy_cohesion", "Omit Needless Words", "Strip multi-word filler ('in order to', 'at this point in time', 'the fact that').", "Padding clauses with prepositional bloat.", _ALL_WRITTEN, ("inform_explain", "instruct_guide", "persuade_decide"), ("all",), "bureaucratic_jargon", "high"),
-    _rule(37, "cognitive_economy_cohesion", "Characters as Subjects, Actions as Verbs", "Turn zombie nominalizations back into finite active verbs.", "Writing 'the implementation of the migration was performed'.", ("article", "research", "rfc_adr_memo", "book", "email"), ("inform_explain", "persuade_decide"), ("all",), "bureaucratic_jargon", "high"),
-    _rule(38, "cognitive_economy_cohesion", "Old -> New Sentence Cohesion", "Open each sentence with known context and place new information at the end.", "Jumping abruptly between unrelated sentence subjects.", ("article", "book", "research", "rfc_adr_memo"), ("inform_explain", "synthesise_research"), ("all",), "old_new_cohesion_check", "medium"),
+    _rule(37, "cognitive_economy_cohesion", "Characters as Subjects, Actions as Verbs", "Turn zombie nominalizations back into finite active verbs.", "Writing 'the implementation of the migration was performed'.", ("article", "research", "encyclopedic_article", "rfc_adr_memo", "book", "email"), ("inform_explain", "persuade_decide", "synthesise_research"), ("all",), "bureaucratic_jargon", "high"),
+    _rule(38, "cognitive_economy_cohesion", "Old -> New Sentence Cohesion", "Open each sentence with known context and place new information at the end.", "Jumping abruptly between unrelated sentence subjects.", ("article", "book", "research", "encyclopedic_article", "rfc_adr_memo"), ("inform_explain", "synthesise_research"), ("all",), "old_new_cohesion_check", "medium"),
     _rule(39, "cognitive_economy_cohesion", "Deliberate Sentence Burstiness", "Vary sentence lengths (sigma >= 2.8) between short punches and medium builds.", "Generating uniform 16-word sentences back-to-back.", ("article", "book", "speech", "social_media_post", "website"), ("inspire_storytell", "inform_explain"), ("all",), "low_sentence_cadence_variance", "high"),
-    _rule(40, "cognitive_economy_cohesion", "Cap Paragraphs at <= 95 Words", "Split dense screen walls at natural topic shifts.", "Publishing 180-word unbroken blocks.", ("email", "website", "article", "github_readme", "rfc_adr_memo", "ai_chat_response"), ("inform_explain", "persuade_decide", "instruct_guide"), ("all",), "wall_of_text_paragraph", "high"),
+    _rule(40, "cognitive_economy_cohesion", "Cap Paragraphs at <= 95 Words", "Split dense screen walls at natural topic shifts.", "Publishing 180-word unbroken blocks.", ("email", "website", "article", "encyclopedic_article", "github_readme", "rfc_adr_memo", "ai_chat_response"), ("inform_explain", "persuade_decide", "instruct_guide", "synthesise_research"), ("all",), "wall_of_text_paragraph", "high"),
     # 9. euphony_active_verbs (5)
-    _rule(41, "euphony_active_verbs", "Phonotactic Euphony Alternation", "Alternate vowel/consonant boundary particles cleanly to avoid hiatus or consonant clusters.", "Writing awkward vowel/consonant clashes.", ("article", "speech", "book", "email", "social_media_post"), ("inform_explain", "inspire_storytell"), ("uk",), "euphony_clash", "high"),
-    _rule(42, "euphony_active_verbs", "Active Finite Clauses Over Calqued Participles", "Prefer native relative clauses or finite verbs over calqued active participles.", "Overusing bureaucratic '-учий/-ючий' forms.", ("article", "research", "rfc_adr_memo", "email"), ("inform_explain", "persuade_decide"), ("uk",), "bureaucratic_jargon", "high"),
-    _rule(43, "euphony_active_verbs", "Break Genitive Noun Chains", "Replace chains of 3+ genitive abstract nouns with active verbs.", "Stacking abstract nouns in bureaucratic reports.", ("article", "rfc_adr_memo", "research", "email"), ("inform_explain", "instruct_guide"), ("uk", "en"), "genitive_noun_chain_overload", "high"),
-    _rule(44, "euphony_active_verbs", "Active Voice Over Needless Passive", "Name the actor and active verb unless the actor is genuinely unknown.", "Writing 'logs were analyzed by the worker'.", ("article", "book", "email", "rfc_adr_memo", "docs_runbook"), ("inform_explain", "instruct_guide"), ("all",), "passive_voice_overload", "medium"),
+    _rule(41, "euphony_active_verbs", "Phonotactic Euphony Alternation", "Alternate vowel/consonant boundary particles cleanly to avoid hiatus or consonant clusters.", "Writing awkward vowel/consonant clashes.", ("article", "encyclopedic_article", "speech", "book", "email", "social_media_post"), ("inform_explain", "inspire_storytell", "synthesise_research"), ("uk",), "euphony_clash", "high"),
+    _rule(42, "euphony_active_verbs", "Active Finite Clauses Over Calqued Participles", "Prefer native relative clauses or finite verbs over calqued active participles.", "Overusing bureaucratic '-учий/-ючий' forms.", ("article", "research", "encyclopedic_article", "rfc_adr_memo", "email"), ("inform_explain", "persuade_decide", "synthesise_research"), ("uk",), "bureaucratic_jargon", "high"),
+    _rule(43, "euphony_active_verbs", "Break Genitive Noun Chains", "Replace chains of 3+ genitive abstract nouns with active verbs.", "Stacking abstract nouns in bureaucratic reports.", ("article", "rfc_adr_memo", "research", "encyclopedic_article", "email"), ("inform_explain", "instruct_guide", "synthesise_research"), ("uk", "en"), "genitive_noun_chain_overload", "high"),
+    _rule(44, "euphony_active_verbs", "Active Voice Over Needless Passive", "Name the actor and active verb unless the actor is genuinely unknown.", "Writing 'logs were analyzed by the worker'.", ("article", "encyclopedic_article", "book", "email", "rfc_adr_memo", "docs_runbook"), ("inform_explain", "instruct_guide", "synthesise_research"), ("all",), "passive_voice_overload", "medium"),
     _rule(45, "euphony_active_verbs", "Authentic Vocative Direct Address", "Use proper vocative inflections in direct personal greetings where the language requires them.", "Using nominative forms in direct Ukrainian address.", ("email", "slack_messengers", "speech", "personal_note"), ("negotiate_align", "inform_explain"), ("uk",), "vocative_case_check", "medium"),
     # 10. synthetic_slop_firewall (5)
     _rule(46, "synthetic_slop_firewall", "Strip RLHF Openers and Closers", "Delete chatbot throat-clearing ('Certainly!', 'Let's dive in', 'I hope this helps!').", "Starting answers with sycophantic filler.", ("ai_chat_response", "email", "article", "social_media_post", "docs_runbook"), ("inform_explain", "instruct_guide"), ("all",), "rlhf_throat_clearing", "high"),
     _rule(47, "synthetic_slop_firewall", "Eliminate Contrastive Reversal Pivots", "Cut formulaic 'It's not just X, it's Y' reversals in favor of direct claims.", "Repeating 'Not just A, but B' crutches.", ("article", "social_media_post", "website", "email", "speech"), ("inform_explain", "persuade_decide", "inspire_storytell"), ("all",), "contrastive_reversal_pivot", "high"),
     _rule(48, "synthetic_slop_firewall", "Remove Rule-of-Three Padding & Sycophantic Wrap-Ups", "Cut mechanical synonym triads and 'In conclusion,' signposts.", "Padding sentences with 3 abstract adjectives.", ("article", "website", "social_media_post", "ai_chat_response"), ("inform_explain", "persuade_decide"), ("all",), "rule_of_three_padding", "medium"),
-    _rule(49, "synthetic_slop_firewall", "Ban Vague Weasel Attribution", "Replace 'experts agree' or 'studies show' with exact named sources.", "Citing unnamed 'industry observers'.", ("research", "article", "rfc_adr_memo", "executive_brief"), ("synthesise_research", "persuade_decide", "defend_rebut"), ("all",), "weasel_vague_attribution", "high"),
+    _rule(49, "synthetic_slop_firewall", "Ban Vague Weasel Attribution", "Replace 'experts agree' or 'studies show' with exact named sources.", "Citing unnamed 'industry observers'.", ("research", "encyclopedic_article", "article", "rfc_adr_memo", "executive_brief"), ("synthesise_research", "persuade_decide", "defend_rebut", "inform_explain"), ("all",), "weasel_vague_attribution", "high"),
     _rule(50, "synthetic_slop_firewall", "Honor Voice Protect-List & Semantic Preservation", "Respect protect_terms and verify zero dropped numbers, code spans, URLs, or negations.", "Dropping '420 ms' or 'never' during rewriting.", _ALL_WRITTEN, ("inform_explain", "instruct_guide", "synthesise_research"), ("all",), "semantic_preservation", "critical"),
     # 11. spatial_prosodic_delivery (5)
     _rule(51, "spatial_prosodic_delivery", "Prioritize Ordered Idea Beats Over Verbatim Script", "Anchor live talks to ordered spatial loci rather than brittle word-for-word memorization.", "Freezing when one word slips on stage.", ("speech", "presentation"), ("inspire_storytell", "defend_rebut"), ("all",), "memory_palace_loci", "medium"),
@@ -151,11 +152,13 @@ UNIVERSAL_RHETORICAL_RULES: tuple[RhetoricalRule, ...] = (
     _rule(54, "spatial_prosodic_delivery", "Lower Volume on Pivotal Lines", "Pull audience attention inward via quiet contrast rather than shouting.", "Monotone shouting across conclusions.", ("speech",), ("inspire_storytell", "negotiate_align"), ("all",), "delivery_score_markup", "low"),
     _rule(55, "spatial_prosodic_delivery", "Suppress Stage Cues in Written Technical Specs", "Keep vocal/delivery markup out of RFCs, runbooks, and READMEs.", "Putting '[PAUSE]' inside an ADR.", ("docs_runbook", "github_readme", "rfc_adr_memo", "email"), ("instruct_guide", "inform_explain"), ("all",), "surface_mode_isolation", "high"),
     # 12. controlled_technical_editorial (5)
-    _rule(56, "controlled_technical_editorial", "Separate Observed Facts from Inferences", "Distinguish direct measurements from extrapolated conclusions.", "Presenting synthetic microtests as universal proof.", ("research", "rfc_adr_memo", "article", "ai_chat_response"), ("synthesise_research", "inform_explain"), ("all",), "evidence_mechanism_takeaway", "high"),
+    _rule(56, "controlled_technical_editorial", "Separate Observed Facts from Inferences", "Distinguish direct measurements from extrapolated conclusions.", "Presenting synthetic microtests as universal proof.", ("research", "encyclopedic_article", "rfc_adr_memo", "article", "ai_chat_response"), ("synthesise_research", "inform_explain"), ("all",), "evidence_mechanism_takeaway", "high"),
     _rule(57, "controlled_technical_editorial", "Context-Gated Controlled Technical English", "Activate strict <=20w/<=25w controlled prose only on English operational specs and runbooks.", "Applying rigid STE sentence caps to speeches or non-English prose.", ("docs_runbook", "rfc_adr_memo", "github_readme"), ("instruct_guide", "inform_explain"), ("en",), "ste100_context_gate", "high"),
     _rule(58, "controlled_technical_editorial", "One Instruction Per Procedural Step", "Put exactly one imperative action per numbered step (<= 20 words).", "Combining three conditional actions in one 35-word sentence.", ("docs_runbook", "github_readme"), ("instruct_guide",), ("en",), "ste100_compliance", "high"),
-    _rule(59, "controlled_technical_editorial", "Isolate Write, Edit, Proofread, and Review Modes", "Proofreading preserves voice with minimal diff; reviewing diagnoses defects without hijacking style.", "Rewriting personal voice when asked only to proofread.", ("article", "book", "research", "email", "docs_runbook"), ("review_critique", "inform_explain"), ("all",), "task_mode_discipline", "medium"),
+    _rule(59, "controlled_technical_editorial", "Isolate Write, Edit, Proofread, and Review Modes", "Proofreading preserves voice with minimal diff; reviewing diagnoses defects without hijacking style.", "Rewriting personal voice when asked only to proofread.", ("article", "book", "research", "encyclopedic_article", "email", "docs_runbook"), ("review_critique", "inform_explain", "synthesise_research"), ("all",), "task_mode_discipline", "medium"),
     _rule(60, "controlled_technical_editorial", "Bypass Machine-Wire Formats Immediately", "Never apply prose cadence or rhetorical rewriting to JSON-RPC, Protobuf, SQL, or hashes.", "Rewriting wire schemas to sound conversational.", ("ai_chat_response", "docs_runbook"), ("inform_explain", "instruct_guide"), ("all",), "wire_boundary_guard", "critical"),
+    _rule(61, "classical_arrangement", "Genus-Differentia Encyclopedic Lead", "Open reference entries directly with an Aristotelian Genus + Differentia definition instead of narrative hooks.", "Starting an encyclopedia entry with a rhetorical question or story.", ("encyclopedic_article",), ("inform_explain", "synthesise_research"), ("all",), "encyclopedic_missing_definition_lead", "high"),
+    _rule(62, "controlled_technical_editorial", "Third-Person Encyclopedic Neutrality", "Maintain impersonal third-person register without 1st/2nd-person pronouns or evaluative panegyrics.", "Inserting 'we', 'our', or promotional adjectives in reference entries.", ("encyclopedic_article",), ("inform_explain", "synthesise_research"), ("all",), "encyclopedic_neutrality_violation", "high"),
 )
 
 _RULE_OF_THREE_RE = re.compile(
@@ -183,6 +186,9 @@ _WRAPUP_CLOSER_RE = re.compile(
     re.IGNORECASE,
 )
 _TOPIC_SLIDE_RE = re.compile(r"^#{1,3}\s+(?:agenda|introduction|overview|results|conclusion|summary|background)\s*$", re.IGNORECASE | re.MULTILINE)
+_ENCYC_FIRST_PERSON_EN_RE = re.compile(r"\b(?:i|we|our|us|you|your|my)\b", re.IGNORECASE)
+_ENCYC_FIRST_PERSON_UK_RE = re.compile(r"\b(?:ми|наш[аеіи]?|мені|нам|ви|ваш[аеіи]?)\b", re.IGNORECASE)
+_ENCYC_DEF_LEAD_RE = re.compile(r"(?:—|--|\b(?:is|are|was|were|є|це)\b)", re.IGNORECASE)
 
 _NUM_UNIT_RE = re.compile(r"\b\d+(?:[.,]\d+)?(?:\s*%|(?:\s*(?:ms|us|µs|s|kb|mb|gb|wpm))\b|\b)", re.IGNORECASE)
 _CODE_SPAN_RE = re.compile(r"`([^`\n]+)`")
@@ -254,7 +260,7 @@ def audit_rhetorical_rules(
     findings: list[dict[str, Any]] = []
 
     triads = _RULE_OF_THREE_RE.findall(prose)
-    if len(triads) >= 1 and target_surface not in {"docs_runbook"}:
+    if len(triads) >= 1 and target_surface not in {"docs_runbook", "encyclopedic_article"}:
         findings.append({"rule": "rule_of_three_padding", "severity": "medium", "count": len(triads), "detail": "Mechanical rule-of-three enumeration detected."})
 
     bold_bullets = _BOLD_BULLET_RE.findall(prose)
@@ -285,6 +291,31 @@ def audit_rhetorical_rules(
     wrapups = _WRAPUP_CLOSER_RE.findall(prose)
     if wrapups:
         findings.append({"rule": "sycophantic_wrapup_closer", "severity": "high", "count": len(wrapups), "detail": "Mechanical conclusion signpost detected."})
+
+    if target_surface == "encyclopedic_article":
+        prose_no_quotes = re.sub(r'[«"“][^»"”]{0,200}[»"”]|\[[^\]\n]{1,250}\]', " ", prose)
+        fp_pat = _ENCYC_FIRST_PERSON_UK_RE if eff_lang == "uk" else _ENCYC_FIRST_PERSON_EN_RE
+        fp_hits = fp_pat.findall(prose_no_quotes)
+        if fp_hits:
+            findings.append(
+                {
+                    "rule": "encyclopedic_neutrality_violation",
+                    "severity": "high",
+                    "count": len(fp_hits),
+                    "detail": f"First/second-person pronoun in encyclopedic entry ({fp_hits[0]}).",
+                }
+            )
+        first_para = next((p.strip() for p in re.split(r"\n\s*\n", prose) if p.strip() and not p.strip().startswith(("#", "=="))), "")
+        first_sent = re.split(r"(?<=[.!?])\s+", first_para)[0] if first_para else ""
+        if first_para and (first_sent.rstrip().endswith("?") or not _ENCYC_DEF_LEAD_RE.search(first_para)):
+            findings.append(
+                {
+                    "rule": "encyclopedic_missing_definition_lead",
+                    "severity": "high",
+                    "count": 1,
+                    "detail": "Encyclopedic entry must open with a Genus + Differentia definition rather than a hook or question.",
+                }
+            )
 
     return {
         "passed": len(findings) == 0,

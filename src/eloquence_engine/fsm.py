@@ -45,7 +45,7 @@ _MECHANISM_RE = re.compile(
     re.IGNORECASE,
 )
 _EVIDENCE_RE = re.compile(
-    r"(?:\b\d+(?:\.\d+)?\s*(?:ms|us|s|%|x|kb|mb|gb|requests|errors|workers)\b|\bevidence\b|\bmetric\b|\bbenchmark\b)",
+    r"(?:\b\d+(?:\.\d+)?\s*(?:ms|us|s|%|x|kb|mb|gb|requests|errors|workers)\b|\b(?:1\d{3}|20\d{2})\b|\bevidence\b|\bmetric\b|\bbenchmark\b)",
     re.IGNORECASE,
 )
 _CONTEXT_RE = re.compile(
@@ -108,7 +108,10 @@ def audit_rhetorical_fsm(
     state_set = set(states)
     lowered = clean.lower()
 
-    law1_ok = bool(states) and states[0] in {"HOOK_BLUF", "CONTEXT"}
+    law1_ok = bool(states) and (
+        states[0] in {"HOOK_BLUF", "CONTEXT"}
+        or (target_surface == "encyclopedic_article" and ("—" in paras[0] or " is " in paras[0] or " are " in paras[0]))
+    )
     bluf_surfaces = {"rfc_adr_memo", "executive_brief", "email", "messenger_update", "incident_postmortem"}
     if target_surface in bluf_surfaces and len(states) >= 3:
         first_half = states[: max(2, (len(states) + 1) // 2)]
@@ -116,8 +119,17 @@ def audit_rhetorical_fsm(
     else:
         law2_ok = bool(states)
     law3_ok = "EVIDENCE" in state_set or bool(_EVIDENCE_RE.search(clean))
-    law4_ok = "MECHANISM" in state_set or bool(_MECHANISM_RE.search(clean)) or len(states) <= 2
-    law5_ok = bool(states) and (states[-1] == "TAKEAWAY_DECISION" or bool(_TAKEAWAY_RE.search(paras[-1])))
+    law4_ok = (
+        "MECHANISM" in state_set
+        or bool(_MECHANISM_RE.search(clean))
+        or len(states) <= 2
+        or target_surface == "encyclopedic_article"
+    )
+    law5_ok = bool(states) and (
+        states[-1] == "TAKEAWAY_DECISION"
+        or bool(_TAKEAWAY_RE.search(paras[-1]))
+        or (target_surface == "encyclopedic_article" and len(paras) >= 2)
+    )
     law6_ok = not any(marker in lowered for marker in _AI_SLOP_MARKERS)
     law7_ok = not wire_detected
 
@@ -142,7 +154,7 @@ def audit_rhetorical_fsm(
 
 def fuzz_rhetorical_transitions(*, trials: int = 64, seed: int = 42) -> dict[str, Any]:
     """Deterministically fuzz rhetorical state transitions to verify zero deadlocks and invariant enforcement."""
-    rng = random.Random(seed)  # noqa: S311
+    rng = random.Random(seed)  # noqa: S311  # nosec B311
     n_trials = max(1, int(trials))
     deadlocks = 0
     valid_paths = 0

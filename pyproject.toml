@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eloquence-engine"
-version = "2.2.0"
-description = "Universal Python + Rust C-ABI Human Presentation, Classical Rhetoric, Cadence, Euphony & Anti-Slop Engine"
+version = "2.3.0"
+description = "Universal Python + Pure-Safe-Rust Human Presentation, Classical Rhetoric, Cadence, Euphony & Anti-Slop Engine"
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
 ]
-license = "MIT"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 keywords = [
   "ai-agents",
@@ -51,21 +52,51 @@ dev = [
 eloquence-engine = "eloquence_engine.cli:main"
 
 [project.urls]
-Homepage = "https://skupriienko.github.io/#tab-eloquence"
-Repository = "https://github.com/skupriienko/eloquence-engine.git"
+Homepage = "https://github.com/skupriienko/eloquence-engine"
+Repository = "https://github.com/skupriienko/eloquence-engine"
 Issues = "https://github.com/skupriienko/eloquence-engine/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-eloquence_engine = ["py.typed"]
+eloquence_engine = ["py.typed", "rust_core/py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
 pythonpath = ["src"]
-addopts = "-ra -q --strict-markers"
+addopts = "-W error"
 testpaths = ["tests"]
+markers = ["fuzz_long: long-running atheris fuzzing"]
+
+[tool.mutmut]
+paths_to_mutate = [
+  "src/eloquence_engine/polisher.py",
+  "src/eloquence_engine/ste100.py",
+]
+tests_dir = ["tests/"]
+also_copy = [
+  "pyproject.toml",
+  "README.md",
+  "LICENSE",
+  "NOTICE",
+  "examples/",
+  "src/eloquence_engine/__init__.py",
+  "src/eloquence_engine/auditor.py",
+  "src/eloquence_engine/cli.py",
+  "src/eloquence_engine/composer.py",
+  "src/eloquence_engine/fsm.py",
+  "src/eloquence_engine/locales.py",
+  "src/eloquence_engine/mcp_server.py",
+  "src/eloquence_engine/pipeline.py",
+  "src/eloquence_engine/rules.py",
+  "src/eloquence_engine/rust_bridge.py",
+  "src/eloquence_engine/svg.py",
+  "src/eloquence_engine/taxonomy.py",
+  "src/eloquence_engine/rust_core/",
+]
+pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider"]
+pytest_add_cli_args_test_selection = ["-m", "not fuzz_long", "tests/mutation"]
 
 [tool.ruff]
 line-length = 120

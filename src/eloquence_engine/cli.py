@@ -1,4 +1,4 @@
-"""CLI for `eloquence-engine v2.1.0` (`plan`, `audit`, `polish`, `ste100`, `fsm`, `chain`, `svg`, `locales`, `catalog`, `benchmark`, `mcp`)."""
+"""CLI for `eloquence-engine v2.3.0` (`plan`, `audit`, `polish`, `ste100`, `fsm`, `chain`, `svg`, `locales`, `catalog`, `rules`, `benchmark`, `mcp`)."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _read_text_or_file(text: str, file_path: Path | None) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="eloquence-engine",
-        description="Universal Python + Rust C-ABI Human Presentation & Rhetoric Engine",
+        description="Universal Python + Pure-Safe-Rust Human Presentation & Rhetoric Engine",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("--language", default="auto")
     p_plan.add_argument("--json", action="store_true")
 
-    p_audit = sub.add_parser("audit", help="Audit prose with Rust C-ABI scanner")
+    p_audit = sub.add_parser("audit", help="Audit prose with Pure-Safe-Rust scanner")
     p_audit.add_argument("--text", default="")
     p_audit.add_argument("--file", type=Path, default=None)
     p_audit.add_argument("--target", default="ai_chat_response")
@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     p_cat = sub.add_parser("catalog", help="Show unified 7-axis taxonomy catalog")
     p_cat.add_argument("--json", action="store_true")
 
-    p_bench = sub.add_parser("benchmark", help="Benchmark Rust C-ABI vs pure Python")
+    p_bench = sub.add_parser("benchmark", help="Benchmark Pure-Safe-Rust worker vs pure Python")
     p_bench.add_argument("--iterations", type=int, default=200)
     p_bench.add_argument("--json", action="store_true")
 

@@ -1,4 +1,4 @@
-"""Classic TDD tests for global, clean-room, multilingual `eloquence-engine v2.0.0` (Python + Rust cdylib)."""
+"""Classic TDD tests for global, clean-room, multilingual `eloquence-engine v2.3.0` (Python + Pure-Safe-Rust)."""
 
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def test_rust_backend_loaded_and_multilingual_cjk_parity() -> None:
     assert rs_cjk["words"] >= 20
 
 
-def test_locales_polisher_svg_and_16_surfaces() -> None:
+def test_locales_polisher_svg_and_17_surfaces() -> None:
     from eloquence_engine import (
         audit_human_presentation,
         compose_human_blueprint,
@@ -131,8 +131,9 @@ def test_locales_polisher_svg_and_16_surfaces() -> None:
     assert len(cat["usage_domains"]) == 8
     assert len(cat["audience_archetypes"]) == 8
     assert len(cat["intent_goals"]) == 8
-    assert len(cat["target_surfaces"]) == 16
+    assert len(cat["target_surfaces"]) == 17
     assert "legal_forensic_brief" in cat["target_surfaces"]
+    assert "encyclopedic_article" in cat["target_surfaces"]
     assert len(cat["interpersonal_modes"]) == 4
     assert len(cat["task_modes"]) == 4
     assert len(cat["rhetorical_canons"]) == 8
@@ -415,10 +416,10 @@ def test_pipeline_6_stage_chain_and_wire_bypass() -> None:
     assert "use an idempotency key to stop" in res["polished_text"]
 
 
-def test_mcp_v2_1_10_tools_and_cli_subcommands() -> None:
+def test_mcp_v2_3_0_tools_and_cli_subcommands() -> None:
     from eloquence_engine import __version__
 
-    assert __version__ == "2.2.0"
+    assert __version__ == "2.3.0"
 
     requests_payload = "\n".join(
         [
@@ -457,7 +458,7 @@ def test_mcp_v2_1_10_tools_and_cli_subcommands() -> None:
     responses = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
     assert len(responses) == 6
     assert responses[0]["result"]["protocolVersion"] == "2025-11-25"
-    assert responses[0]["result"]["serverInfo"]["version"] == "2.2.0"
+    assert responses[0]["result"]["serverInfo"]["version"] == "2.3.0"
     assert responses[1]["result"] == {}
     assert len(responses[2]["result"]["tools"]) == 11
     assert responses[3]["result"]["isError"] is False

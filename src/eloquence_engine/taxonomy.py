@@ -76,6 +76,7 @@ TARGET_SURFACES: dict[str, dict[str, Any]] = {
     "article": {"max_words": 2500, "min_sigma": 3.0, "mode": "written", "layout": "Throughline -> MECE sections -> conclusion"},
     "book": {"max_words": 8000, "min_sigma": 3.5, "mode": "written", "layout": "Narrative arc + concrete scenes + worked synthesis"},
     "research": {"max_words": 5000, "min_sigma": 3.0, "mode": "written", "layout": "IMRaD / Synthesis + Observed vs Inferred"},
+    "encyclopedic_article": {"max_words": 2500, "min_sigma": 2.0, "mode": "written", "layout": "Genus-Differentia definition lead -> chronological/thematic synthesis -> verified bibliography"},
     "ai_chat_response": {"max_words": 900, "min_sigma": 1.8, "mode": "written", "layout": "Direct answer first -> evidence -> structured takeaway"},
     "speech": {"max_words": 2400, "min_sigma": 3.0, "mode": "spoken", "layout": "Exordium -> Narratio -> Confirmatio -> Peroratio + pause cues"},
     "presentation": {"max_words": 600, "min_sigma": 2.2, "mode": "visual_spoken", "layout": "Assertion headline + visual/table evidence"},
