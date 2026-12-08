@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eloquence-engine"
-version = "2.3.0"
-description = "Universal Python + Pure-Safe-Rust Human Presentation, Classical Rhetoric, Cadence, Euphony & Anti-Slop Engine"
+version = "2.3.2"
+description = "Eliminates robotic AI filler, flat sentence cadence, and bloated jargon from human-facing prose via a pure-safe-Rust UTF-8 scanner, 62 universal rhetorical rules, context-gated ASD-STE100, and an 11-tool MCP server."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }

@@ -2,6 +2,13 @@
 
 All notable changes to `eloquence-engine` appear in this file.
 
+## [2.3.2] - 2026-12-08
+
+### Added & Fixed
+- **Concise Technical Specification (`docs/spec.md`):** Added `docs/spec.md` aligned with the 17-surface taxonomy, 62 universal rhetorical rules, pure-safe-Rust worker, and 11-tool MCP server.
+- **Worker & MCP Hardening (`rust_core/worker.py`, `mcp_server.py`, `svg.py`):** Hardened Rust worker subprocess handling, MCP error responses, and SVG scorecard output with expanded unit tests.
+- **Documentation & Metadata:** Updated `README.md` with `v2.3.2` badge, `## Technical Architecture & Specialist Reference`, `## When NOT to Use`, `## Maintainer`, and pain-first `pyproject.toml` description.
+
 ## [2.3.0] - 2026-12-01
 
 ### Added

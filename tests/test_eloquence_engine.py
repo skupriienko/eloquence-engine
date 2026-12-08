@@ -419,7 +419,7 @@ def test_pipeline_6_stage_chain_and_wire_bypass() -> None:
 def test_mcp_v2_3_0_tools_and_cli_subcommands() -> None:
     from eloquence_engine import __version__
 
-    assert __version__ == "2.3.0"
+    assert __version__ == "2.3.2"
 
     requests_payload = "\n".join(
         [
@@ -458,7 +458,7 @@ def test_mcp_v2_3_0_tools_and_cli_subcommands() -> None:
     responses = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
     assert len(responses) == 6
     assert responses[0]["result"]["protocolVersion"] == "2025-11-25"
-    assert responses[0]["result"]["serverInfo"]["version"] == "2.3.0"
+    assert responses[0]["result"]["serverInfo"]["version"] == "2.3.1"
     assert responses[1]["result"] == {}
     assert len(responses[2]["result"]["tools"]) == 11
     assert responses[3]["result"]["isError"] is False

@@ -1,5 +1,6 @@
 # eloquence-engine
 
+[![Version: 2.3.2](https://img.shields.io/badge/version-2.3.2-blue.svg)](CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Rust: 2021 safe](https://img.shields.io/badge/rust-forbid(unsafe_code)-orange.svg)](rust/Cargo.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
@@ -8,9 +9,9 @@
 
 **Stop shipping robotic AI prose. Lint, polish, and structure human-facing text in `< 90 µs` with zero dependencies.**
 
-LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.3.0`)** pairs a zero-dependency **pure-safe-Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** (`eloquence-rs --worker`) with a **Python 7-axis control plane**, **62 universal rhetorical rules across 12 families**, **semantic preservation checks**, and an **11-tool Stdio MCP server**. It strips AI filler deterministically while honoring `protect_terms`, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **17 surfaces** (including `encyclopedic_article`) and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
+LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.3.2`)** pairs a zero-dependency **pure-safe-Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** (`eloquence-rs --worker`) with a **Python 7-axis control plane**, **62 universal rhetorical rules across 12 families**, **semantic preservation checks**, and an **11-tool Stdio MCP server**. It strips AI filler deterministically while honoring `protect_terms`, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **17 surfaces** (including `encyclopedic_article`) and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
 
-**[Try Live in Browser](https://skupriienko.github.io/#tab-eloquence)** · **[10-Second Install](#installation)** · **[MCP Server Setup](#mcp-server-setup)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
+**[Try Live in Browser](https://skupriienko.github.io/#tab-eloquence)** · **[10-Second Install](#installation)** · **[MCP Server Setup](#mcp-server-setup)** · **[Spec](docs/spec.md)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
 
 ---
 
@@ -32,7 +33,9 @@ We must use an outbox to eliminate dropped webhooks. Latency dropped from 420 ms
 
 ---
 
-## Architecture (`v2.3.0`)
+## Technical Architecture & Specialist Reference
+
+`eloquence-engine` (`v2.3.2`) separates deterministic byte-level scanning (`eloquence-rs`) from 7-axis rhetorical planning, semantic preservation, and MCP serving (`src/eloquence_engine/`).
 
 ```mermaid
 flowchart TD
@@ -169,6 +172,7 @@ Add `eloquence-engine` to Claude Code, Cursor, Windsurf, or any JSON-RPC 2.0 MCP
 | `eloquence_locales` | List 10+ built-in and custom locales |
 | `eloquence_catalog` | Return 7-axis taxonomy catalog |
 | `eloquence_benchmark` | Compare Pure-Safe-Rust worker vs Python speed |
+| `eloquence_rules` | Select universal rhetorical rules, audit rules, or verify semantic preservation |
 
 ---
 
@@ -193,9 +197,15 @@ ruff check src tests examples && mypy --strict src/eloquence_engine && pytest -W
 
 ---
 
-## Scope & When NOT to Use
+## When NOT to Use
 
 - **Best Fit:** Technical READMEs, RFCs/ADRs, operational runbooks, executive briefs, emails, research reports, speeches, and web essays.
 - **Do NOT Use On:** Machine wire protocols (`JSON-RPC`, `Protobuf`, `SQL DDL`, binary frames, cryptographic hashes) or poetic meter.
 
-See [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md) and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
+See [docs/spec.md](docs/spec.md), [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
+
+---
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/

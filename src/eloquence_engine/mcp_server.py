@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from typing import Any
+from typing import Any, TextIO
 
 from .auditor import audit_human_presentation
 from .composer import compose_human_blueprint
@@ -23,7 +23,9 @@ _SUPPORTED_PROTOCOL_VERSIONS: tuple[str, ...] = (
     "2025-03-26",
     "2025-06-18",
     "2025-11-25",
+    "2026-07-28",
 )
+_MAX_LINE_BYTES = 4_194_304
 
 _TOOLS: list[dict[str, Any]] = [
     {
@@ -267,9 +269,39 @@ def _negotiate_protocol(requested: object) -> str:
     return _SUPPORTED_PROTOCOL_VERSIONS[-1]
 
 
-def run_stdio_server() -> None:
+def _read_bounded_line(stream: TextIO, max_bytes: int = _MAX_LINE_BYTES) -> tuple[str, bool]:
+    """Read one line bounded by max_bytes without OOM on unbounded lines."""
+    chunk = stream.readline(max_bytes + 1)
+    if not chunk:
+        return "", False
+    if not chunk.endswith("\n") and len(chunk) > max_bytes:
+        while True:
+            rest = stream.readline(65536)
+            if not rest or rest.endswith("\n"):
+                break
+        return "", True
+    if len(chunk.rstrip("\r\n").encode("utf-8")) > max_bytes:
+        return "", True
+    return chunk, False
+
+
+def run_stdio_server(stdin: TextIO | None = None, stdout: TextIO | None = None) -> None:
     """Serve JSON-RPC 2.0 MCP requests on stdin/stdout."""
-    for raw_line in sys.stdin:
+    inp = stdin if stdin is not None else sys.stdin
+    out = stdout if stdout is not None else sys.stdout
+    while True:
+        raw_line, too_long = _read_bounded_line(inp)
+        if too_long:
+            err = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": f"Request line exceeds {_MAX_LINE_BYTES} bytes"},
+            }
+            out.write(json.dumps(err, ensure_ascii=False) + "\n")
+            out.flush()
+            continue
+        if not raw_line:
+            break
         line = raw_line.strip()
         if not line:
             continue
@@ -290,7 +322,7 @@ def run_stdio_server() -> None:
                 "result": {
                     "protocolVersion": proto,
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.3.0"},
+                    "serverInfo": {"name": "eloquence-engine-mcp", "version": "2.3.1"},
                 },
             }
         elif method == "ping":
@@ -301,16 +333,16 @@ def run_stdio_server() -> None:
             tool_name = str(params.get("name", ""))
             tool_args = dict(params.get("arguments") or {})
             try:
-                out = _dispatch_tool(tool_name, tool_args)
+                out_data = _dispatch_tool(tool_name, tool_args)
                 is_err = False
             except (KeyError, ValueError, TypeError) as exc:
-                out = {"error": str(exc)}
+                out_data = {"error": str(exc)}
                 is_err = True
             response = {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
+                    "content": [{"type": "text", "text": json.dumps(out_data, ensure_ascii=False)}],
                     "isError": is_err,
                 },
             }
@@ -324,5 +356,5 @@ def run_stdio_server() -> None:
             }
 
         if req_id is not None and response is not None:
-            sys.stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+            out.write(json.dumps(response, ensure_ascii=False) + "\n")
+            out.flush()

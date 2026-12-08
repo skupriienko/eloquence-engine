@@ -1,4 +1,4 @@
-"""eloquence-engine v2.3.0: Universal Python + Pure-Safe-Rust Human Presentation & Rhetoric Engine."""
+"""eloquence-engine v2.3.2: Universal Python + Pure-Safe-Rust Human Presentation & Rhetoric Engine."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from .ste100 import audit_ste100, resolve_ste100_policy
 from .svg import render_scorecard_svg
 from .taxonomy import get_taxonomy_catalog
 
-__version__ = "2.3.0"
+__version__ = "2.3.2"
 
 __all__ = [
     "LocalePack",
