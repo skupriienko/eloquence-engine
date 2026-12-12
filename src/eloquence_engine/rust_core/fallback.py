@@ -302,6 +302,30 @@ def _py_analyze_utf8(text: str) -> dict[str, Any]:
             euphony_clashes += 1
 
     lowered = prose.lower()
+    _gen_suffixes = (
+        "ості", "ення", "ання", "іння", "уття", "ої", "ього", "ого", "их", "іх", "ів", "їв",
+        "ції", "зії", "сії",
+    )
+    genitive_chains = 0
+    gen_run = 0
+    for w in words_vec:
+        if len(w) >= 5 and w.endswith(_gen_suffixes):
+            gen_run += 1
+        else:
+            if gen_run >= 4:
+                genitive_chains += 1
+            gen_run = 0
+    if gen_run >= 4:
+        genitive_chains += 1
+
+    verbless_dash_clauses = 0
+    for sent in prose.replace("!", ".").replace("?", ".").split("."):
+        s = sent.strip()
+        if "—" in s:
+            low_s = s.lower()
+            if low_s.startswith(("з ", "у ", "в ", "протягом ")) and any(c.isdigit() for c in low_s):
+                verbless_dash_clauses += 1
+
     return {
         "backend": "python",
         "script_family": script_family,
@@ -329,4 +353,6 @@ def _py_analyze_utf8(text: str) -> dict[str, Any]:
         "euphony_clashes": euphony_clashes,
         "abstract_noun_hits": abstract_noun_hits,
         "concrete_markers": concrete_markers,
+        "genitive_chains": genitive_chains,
+        "verbless_dash_clauses": verbless_dash_clauses,
     }

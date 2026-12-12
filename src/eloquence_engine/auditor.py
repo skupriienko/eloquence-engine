@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 from .locales import LocalePack, detect_language, get_locale_pack
@@ -122,6 +123,22 @@ def _collect_line_diagnostics(
     return diags[:25]
 
 
+_STYLE_SCANNER: Callable[..., dict[str, Any]] | None = None
+
+
+def register_style_scanner(scanner: Callable[..., dict[str, Any]] | None) -> None:
+    """Register an external style-registry scanner callback for audit_human_presentation."""
+    global _STYLE_SCANNER
+    _STYLE_SCANNER = scanner
+
+
+def _resolve_registry_path(explicit: str | None = None) -> str | None:
+    if explicit:
+        p = Path(explicit).expanduser()
+        return str(p) if p.is_file() else None
+    return None
+
+
 def audit_human_presentation(
     text: str,
     *,
@@ -131,14 +148,17 @@ def audit_human_presentation(
     language: str = "auto",
     force_python: bool = False,
     protect_terms: Sequence[str] = (),
+    style_registry_path: str | None = None,
+    branch: str = "",
 ) -> dict[str, Any]:
     """Audit human-facing output for cadence, AI-slop, jargon, euphony, cognitive load, and surface budgets."""
+    eff_surface = target_surface
     clean = (text or "").strip()
     scan_text = _mask_protected(clean, protect_terms) if protect_terms else clean
     eff_lang = detect_language(clean, hint=language)
     pack = get_locale_pack(eff_lang)
     metrics = dict(analyze_prose_fast(scan_text, force_python=force_python))
-    surf = TARGET_SURFACES.get(target_surface, TARGET_SURFACES["ai_chat_response"])
+    surf = TARGET_SURFACES.get(eff_surface, TARGET_SURFACES["ai_chat_response"])
     protected = frozenset(t.strip().lower() for t in protect_terms if t and t.strip())
 
     issues: list[dict[str, Any]] = []
@@ -310,11 +330,49 @@ def audit_human_presentation(
     )
     conclusion_ok = metrics["first_sentence_words"] <= 30 and metrics["ai_slop_hits"] == 0
     final_score = round(max(0.0, score), 1)
+    registry_report: dict[str, Any] | None = None
+    reg_path = _resolve_registry_path(style_registry_path)
+    if reg_path is not None and _STYLE_SCANNER is not None:
+        registry_report = _STYLE_SCANNER(
+            prose_only,
+            registry_path=reg_path,
+            branch=branch,
+            force_python=force_python,
+        )
+        if registry_report.get("violations"):
+            issues.append(
+                {
+                    "code": "registry_antipattern_detected",
+                    "severity": "high",
+                    "count": len(registry_report["violations"]),
+                    "detail": "Style registry antipatterns/calques detected; apply empirical Gold replacements.",
+                }
+            )
+        if registry_report.get("typography_issues"):
+            issues.append(
+                {
+                    "code": "encyclopedic_typography_issue",
+                    "severity": "medium",
+                    "count": len(registry_report["typography_issues"]),
+                    "detail": "Fix encyclopedic typography (en-dash year ranges, em-dash, guillemets).",
+                }
+            )
+        if registry_report.get("genitive_chains"):
+            issues.append(
+                {
+                    "code": "encyclopedic_genitive_chain",
+                    "severity": "medium",
+                    "count": len(registry_report["genitive_chains"]),
+                    "detail": "Break genitive noun chains (>= 4) with active finite verbs.",
+                }
+            )
+        final_score = round(min(final_score, float(registry_report.get("score", final_score))), 1)
+
     has_blocking = any(it["severity"] in ("critical", "high") for it in issues)
-    return {
+    out: dict[str, Any] = {
         "passed": (not has_blocking) and final_score >= 75.0,
         "score": final_score,
-        "target_surface": target_surface,
+        "target_surface": eff_surface,
         "audience": audience,
         "intent": intent,
         "language": eff_lang,
@@ -328,3 +386,6 @@ def audit_human_presentation(
         "issues": issues,
         "diagnostics": _collect_line_diagnostics(clean, pack=pack, protected=protected),
     }
+    if registry_report is not None:
+        out["style_registry"] = registry_report
+    return out

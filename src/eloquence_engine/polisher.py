@@ -45,6 +45,15 @@ _SAFE_JARGON_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\butilize\b", re.IGNORECASE), "use"),
     (re.compile(r"\bat this point in time\b", re.IGNORECASE), "now"),
     (re.compile(r"\bприймати участь\b", re.IGNORECASE), "брати участь"),
+    (re.compile(r"\bприймає участь\b", re.IGNORECASE), "бере участь"),
+    (re.compile(r"\bприймають участь\b", re.IGNORECASE), "беруть участь"),
+    (re.compile(r"\bна протязі\b", re.IGNORECASE), "протягом"),
+    (re.compile(r"\bявляється\b", re.IGNORECASE), "є"),
+    (re.compile(r"\bявляються\b", re.IGNORECASE), "є"),
+    (re.compile(r"\bпо крайній мірі\b", re.IGNORECASE), "принаймні"),
+    (re.compile(r"\bна сьогоднішній день\b", re.IGNORECASE), "нині"),
+    (re.compile(r"\bв зв['’]язку з тим\b", re.IGNORECASE), "оскільки"),
+    (re.compile(r"\bбільш детальніше\b", re.IGNORECASE), "докладніше"),
     (re.compile(r"\bсамий кращий\b", re.IGNORECASE), "найкращий"),
 )
 

@@ -110,6 +110,8 @@ pub struct ProseMetrics {
     pub euphony_clashes: usize,
     pub abstract_noun_hits: usize,
     pub concrete_markers: usize,
+    pub genitive_chains: usize,
+    pub verbless_dash_clauses: usize,
 }
 
 fn is_cjk_char(c: char) -> bool {
@@ -431,6 +433,45 @@ pub fn analyze_prose(input: &str) -> ProseMetrics {
     let ai_slop_hits = count_substring_hits(&lowered_prose, AI_SLOP_MARKERS);
     let bureaucratic_jargon_hits = count_substring_hits(&lowered_prose, BUREAUCRATIC_JARGON_MARKERS);
 
+    let mut genitive_chains = 0usize;
+    let mut gen_run = 0usize;
+    for w in &words_vec {
+        let is_gen = w.chars().count() >= 5
+            && [
+                "ості", "ення", "ання", "іння", "уття", "ої", "ього", "ого", "их", "іх", "ів",
+                "їв", "ції", "зії", "сії",
+            ]
+            .iter()
+            .any(|s| w.ends_with(s));
+        if is_gen {
+            gen_run += 1;
+        } else {
+            if gen_run >= 4 {
+                genitive_chains += 1;
+            }
+            gen_run = 0;
+        }
+    }
+    if gen_run >= 4 {
+        genitive_chains += 1;
+    }
+
+    let mut verbless_dash_clauses = 0usize;
+    for sent in prose.split(['.', '!', '?']) {
+        let s = sent.trim();
+        if s.contains('—') {
+            let low = s.to_lowercase();
+            if (low.starts_with("з ")
+                || low.starts_with("у ")
+                || low.starts_with("в ")
+                || low.starts_with("протягом "))
+                && low.chars().any(|c| c.is_ascii_digit())
+            {
+                verbless_dash_clauses += 1;
+            }
+        }
+    }
+
     ProseMetrics {
         script_family,
         chars,
@@ -457,13 +498,15 @@ pub fn analyze_prose(input: &str) -> ProseMetrics {
         euphony_clashes,
         abstract_noun_hits,
         concrete_markers,
+        genitive_chains,
+        verbless_dash_clauses,
     }
 }
 
 pub fn analyze_prose_json(input: &str) -> String {
     let m = analyze_prose(input);
     format!(
-        "{{\"backend\":\"rust\",\"script_family\":\"{}\",\"chars\":{},\"bytes\":{},\"words\":{},\"cjk_chars\":{},\"sentences\":{},\"paragraphs\":{},\"headings\":{},\"bullets\":{},\"tables\":{},\"code_blocks\":{},\"em_dashes\":{},\"sentence_words_mean\":{:.3},\"sentence_words_stddev\":{:.3},\"sentence_words_min\":{},\"sentence_words_max\":{},\"monotone_streak_max\":{},\"first_sentence_words\":{},\"long_paragraphs\":{},\"heading_jumps\":{},\"ai_slop_hits\":{},\"bureaucratic_jargon_hits\":{},\"euphony_clashes\":{},\"abstract_noun_hits\":{},\"concrete_markers\":{}}}",
+        "{{\"backend\":\"rust\",\"script_family\":\"{}\",\"chars\":{},\"bytes\":{},\"words\":{},\"cjk_chars\":{},\"sentences\":{},\"paragraphs\":{},\"headings\":{},\"bullets\":{},\"tables\":{},\"code_blocks\":{},\"em_dashes\":{},\"sentence_words_mean\":{:.3},\"sentence_words_stddev\":{:.3},\"sentence_words_min\":{},\"sentence_words_max\":{},\"monotone_streak_max\":{},\"first_sentence_words\":{},\"long_paragraphs\":{},\"heading_jumps\":{},\"ai_slop_hits\":{},\"bureaucratic_jargon_hits\":{},\"euphony_clashes\":{},\"abstract_noun_hits\":{},\"concrete_markers\":{},\"genitive_chains\":{},\"verbless_dash_clauses\":{}}}",
         m.script_family,
         m.chars,
         m.bytes,
@@ -489,6 +532,8 @@ pub fn analyze_prose_json(input: &str) -> String {
         m.euphony_clashes,
         m.abstract_noun_hits,
         m.concrete_markers,
+        m.genitive_chains,
+        m.verbless_dash_clauses,
     )
 }
 

@@ -54,6 +54,8 @@ _TOOLS: list[dict[str, Any]] = [
                 "audience": {"type": "string", "default": "peer_colleague"},
                 "intent": {"type": "string", "default": "inform_explain"},
                 "language": {"type": "string", "default": "auto"},
+                "style_registry_path": {"type": "string", "default": ""},
+                "branch": {"type": "string", "default": ""},
             },
             "required": ["text"],
         },
@@ -181,12 +183,15 @@ def _dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             language=str(args.get("language", "auto")),
         )
     if name == "eloquence_audit":
+        reg = str(args.get("style_registry_path", "")).strip() or None
         return audit_human_presentation(
             str(args.get("text", "")),
             target_surface=str(args.get("target_surface", "ai_chat_response")),
             audience=str(args.get("audience", "peer_colleague")),
             intent=str(args.get("intent", "inform_explain")),
             language=str(args.get("language", "auto")),
+            style_registry_path=reg,
+            branch=str(args.get("branch", "")),
         )
     if name == "eloquence_polish":
         return polish_prose(

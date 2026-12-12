@@ -26,7 +26,7 @@ from .ste100 import audit_ste100, resolve_ste100_policy
 from .svg import render_scorecard_svg
 from .taxonomy import get_taxonomy_catalog
 
-__version__ = "2.3.2"
+__version__ = "2.3.3"
 
 __all__ = [
     "LocalePack",

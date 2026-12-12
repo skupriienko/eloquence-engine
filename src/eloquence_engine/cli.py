@@ -48,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
     p_audit.add_argument("--audience", default="peer_colleague")
     p_audit.add_argument("--intent", default="inform_explain")
     p_audit.add_argument("--language", default="auto")
+    p_audit.add_argument("--style-registry", default="")
+    p_audit.add_argument("--branch", default="")
     p_audit.add_argument("--force-python", action="store_true")
     p_audit.add_argument("--json", action="store_true")
 
@@ -139,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
             intent=args.intent,
             language=args.language,
             force_python=args.force_python,
+            style_registry_path=args.style_registry or None,
+            branch=args.branch,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["passed"] else 1

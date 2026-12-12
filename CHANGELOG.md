@@ -2,6 +2,11 @@
 
 All notable changes to `eloquence-engine` appear in this file.
 
+## [2.3.3] - 2026-12-12
+
+### Changed
+- Standardized CI matrix, packaging floors, 5-tier smoke tests, and release hygiene.
+
 ## [2.3.2] - 2026-12-08
 
 ### Added & Fixed

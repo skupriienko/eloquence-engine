@@ -419,7 +419,7 @@ def test_pipeline_6_stage_chain_and_wire_bypass() -> None:
 def test_mcp_v2_3_0_tools_and_cli_subcommands() -> None:
     from eloquence_engine import __version__
 
-    assert __version__ == "2.3.2"
+    assert __version__ == "2.3.3"
 
     requests_payload = "\n".join(
         [
