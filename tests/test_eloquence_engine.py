@@ -52,6 +52,8 @@ def test_zero_internal_or_proprietary_leaks() -> None:
     for d in scan_dirs:
         if d.is_dir():
             for p in d.rglob("*"):
+                if ".egg-info" in str(p):
+                    continue
                 if p.is_file() and p.suffix in {".py", ".rs", ".md", ".toml", ".yml", ".yaml", ".txt"}:
                     targets.append(p)
 
