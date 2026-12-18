@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eloquence-engine"
-version = "2.3.3"
+version = "2.5.1"
 description = "Eliminates robotic AI filler, flat sentence cadence, and bloated jargon from human-facing prose via a pure-safe-Rust UTF-8 scanner, 62 universal rhetorical rules, context-gated ASD-STE100, and an 11-tool MCP server."
 readme = "README.md"
 authors = [
@@ -45,7 +45,8 @@ dependencies = []
 dev = [
   "pytest>=8.0.0",
   "ruff>=0.11.0",
-  "mypy>=1.14.0"
+  "mypy>=1.14.0",
+    "hypothesis>=6.100.0",
 ]
 
 [project.scripts]

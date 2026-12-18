@@ -48,14 +48,38 @@ USAGE_DOMAINS: dict[str, dict[str, str]] = {
 }
 
 AUDIENCE_ARCHETYPES: dict[str, dict[str, str]] = {
-    "close_friend": {"tone": "Warm, unadorned, direct, zero corporate stiffness", "opening": "Personal observation or shared memory"},
-    "peer_colleague": {"tone": "Respectful, concrete, high-signal, zero filler", "opening": "Exact shared context or technical friction"},
-    "executive_board": {"tone": "BLUF-first, decision-oriented, quantified trade-offs", "opening": "Decision + financial/risk impact in <= 25 words"},
-    "client_stakeholder": {"tone": "Clear, reassuring, outcome-focused, zero internal jargon", "opening": "Client outcome and current status"},
-    "scientific_reviewer": {"tone": "Falsifiable, method-transparent, hedged accurately", "opening": "Gap in knowledge + hypothesis + method"},
-    "general_web_reader": {"tone": "Scannable, story-led, vivid concrete nouns", "opening": "Human scene or counter-intuitive hook"},
-    "conference_audience": {"tone": "Rhythmic, spoken-cadence, single throughline", "opening": "Unforgettable 15-second story or contrast"},
-    "self_notes": {"tone": "Dense, associative, mnemonic loci + crisp action verbs", "opening": "Date + core thesis + next action"},
+    "close_friend": {
+        "tone": "Warm, unadorned, direct, zero corporate stiffness",
+        "opening": "Personal observation or shared memory",
+    },
+    "peer_colleague": {
+        "tone": "Respectful, concrete, high-signal, zero filler",
+        "opening": "Exact shared context or technical friction",
+    },
+    "executive_board": {
+        "tone": "BLUF-first, decision-oriented, quantified trade-offs",
+        "opening": "Decision + financial/risk impact in <= 25 words",
+    },
+    "client_stakeholder": {
+        "tone": "Clear, reassuring, outcome-focused, zero internal jargon",
+        "opening": "Client outcome and current status",
+    },
+    "scientific_reviewer": {
+        "tone": "Falsifiable, method-transparent, hedged accurately",
+        "opening": "Gap in knowledge + hypothesis + method",
+    },
+    "general_web_reader": {
+        "tone": "Scannable, story-led, vivid concrete nouns",
+        "opening": "Human scene or counter-intuitive hook",
+    },
+    "conference_audience": {
+        "tone": "Rhythmic, spoken-cadence, single throughline",
+        "opening": "Unforgettable 15-second story or contrast",
+    },
+    "self_notes": {
+        "tone": "Dense, associative, mnemonic loci + crisp action verbs",
+        "opening": "Date + core thesis + next action",
+    },
 }
 
 INTENT_GOALS: dict[str, str] = {
@@ -70,37 +94,162 @@ INTENT_GOALS: dict[str, str] = {
 }
 
 TARGET_SURFACES: dict[str, dict[str, Any]] = {
-    "email": {"max_words": 260, "min_sigma": 1.8, "mode": "written", "layout": "BLUF + 2-3 short paragraphs + explicit ask"},
-    "slack_messengers": {"max_words": 140, "min_sigma": 1.5, "mode": "written", "layout": "No-hello single-message lead + bullets"},
-    "social_media_post": {"max_words": 220, "min_sigma": 2.5, "mode": "written", "layout": "Hook <= 220 chars -> concrete scene -> takeaway"},
-    "article": {"max_words": 2500, "min_sigma": 3.0, "mode": "written", "layout": "Throughline -> MECE sections -> conclusion"},
-    "book": {"max_words": 8000, "min_sigma": 3.5, "mode": "written", "layout": "Narrative arc + concrete scenes + worked synthesis"},
-    "research": {"max_words": 5000, "min_sigma": 3.0, "mode": "written", "layout": "IMRaD / Synthesis + Observed vs Inferred"},
-    "encyclopedic_article": {"max_words": 2500, "min_sigma": 2.0, "mode": "written", "layout": "Genus-Differentia definition lead -> chronological/thematic synthesis -> verified bibliography"},
-    "ai_chat_response": {"max_words": 900, "min_sigma": 1.8, "mode": "written", "layout": "Direct answer first -> evidence -> structured takeaway"},
-    "speech": {"max_words": 2400, "min_sigma": 3.0, "mode": "spoken", "layout": "Exordium -> Narratio -> Confirmatio -> Peroratio + pause cues"},
-    "presentation": {"max_words": 600, "min_sigma": 2.2, "mode": "visual_spoken", "layout": "Assertion headline + visual/table evidence"},
-    "website": {"max_words": 1600, "min_sigma": 2.5, "mode": "written", "layout": "F-pattern scannability + value prop + proof"},
-    "github_readme": {"max_words": 1200, "min_sigma": 1.5, "mode": "written", "layout": "One-liner -> architecture -> quickstart -> API"},
-    "rfc_adr_memo": {"max_words": 1800, "min_sigma": 2.5, "mode": "written", "layout": "Context -> Decision -> Trade-offs -> Consequences"},
-    "docs_runbook": {"max_words": 1500, "min_sigma": 1.8, "mode": "written", "layout": "Single-quadrant focus + exact commands + rollback"},
-    "personal_note": {"max_words": 220, "min_sigma": 2.0, "mode": "written", "layout": "Warm opening -> core thought -> open question"},
-    "executive_brief": {"max_words": 450, "min_sigma": 2.2, "mode": "written", "layout": "1-sentence verdict -> 3 metrics -> decision options"},
-    "legal_forensic_brief": {"max_words": 3000, "min_sigma": 2.8, "mode": "written", "layout": "Status Causae -> Facts -> Legal Proof -> Relief Sought"},
+    "email": {
+        "max_words": 260,
+        "min_sigma": 1.8,
+        "mode": "written",
+        "layout": "BLUF + 2-3 short paragraphs + explicit ask",
+    },
+    "slack_messengers": {
+        "max_words": 140,
+        "min_sigma": 1.5,
+        "mode": "written",
+        "layout": "No-hello single-message lead + bullets",
+    },
+    "social_media_post": {
+        "max_words": 220,
+        "min_sigma": 2.5,
+        "mode": "written",
+        "layout": "Hook <= 220 chars -> concrete scene -> takeaway",
+    },
+    "article": {
+        "max_words": 2500,
+        "min_sigma": 3.0,
+        "mode": "written",
+        "layout": "Throughline -> MECE sections -> conclusion",
+    },
+    "book": {
+        "max_words": 8000,
+        "min_sigma": 3.5,
+        "mode": "written",
+        "layout": "Narrative arc + concrete scenes + worked synthesis",
+    },
+    "research": {
+        "max_words": 5000,
+        "min_sigma": 3.0,
+        "mode": "written",
+        "layout": "IMRaD / Synthesis + Observed vs Inferred",
+    },
+    "encyclopedic_article": {
+        "max_words": 2500,
+        "min_sigma": 2.0,
+        "mode": "written",
+        "layout": "Genus-Differentia definition lead -> chronological/thematic synthesis -> verified bibliography",
+    },
+    "ai_chat_response": {
+        "max_words": 900,
+        "min_sigma": 1.8,
+        "mode": "written",
+        "layout": "Direct answer first -> evidence -> structured takeaway",
+    },
+    "speech": {
+        "max_words": 2400,
+        "min_sigma": 3.0,
+        "mode": "spoken",
+        "layout": "Exordium -> Narratio -> Confirmatio -> Peroratio + pause cues",
+    },
+    "presentation": {
+        "max_words": 600,
+        "min_sigma": 2.2,
+        "mode": "visual_spoken",
+        "layout": "Assertion headline + visual/table evidence",
+    },
+    "website": {
+        "max_words": 1600,
+        "min_sigma": 2.5,
+        "mode": "written",
+        "layout": "F-pattern scannability + value prop + proof",
+    },
+    "github_readme": {
+        "max_words": 1200,
+        "min_sigma": 1.5,
+        "mode": "written",
+        "layout": "One-liner -> architecture -> quickstart -> API",
+    },
+    "rfc_adr_memo": {
+        "max_words": 1800,
+        "min_sigma": 2.5,
+        "mode": "written",
+        "layout": "Context -> Decision -> Trade-offs -> Consequences",
+    },
+    "docs_runbook": {
+        "max_words": 1500,
+        "min_sigma": 1.8,
+        "mode": "written",
+        "layout": "Single-quadrant focus + exact commands + rollback",
+    },
+    "personal_note": {
+        "max_words": 220,
+        "min_sigma": 2.0,
+        "mode": "written",
+        "layout": "Warm opening -> core thought -> open question",
+    },
+    "executive_brief": {
+        "max_words": 450,
+        "min_sigma": 2.2,
+        "mode": "written",
+        "layout": "1-sentence verdict -> 3 metrics -> decision options",
+    },
+    "legal_forensic_brief": {
+        "max_words": 3000,
+        "min_sigma": 2.8,
+        "mode": "written",
+        "layout": "Status Causae -> Facts -> Legal Proof -> Relief Sought",
+    },
 }
 
 INTERPERSONAL_MODES: tuple[str, ...] = ("dialogue", "negotiation", "debate_qa", "facilitation")
 TASK_MODES: tuple[str, ...] = ("write", "edit", "proofread", "review")
 
 RHETORICAL_CANONS: tuple[dict[str, str], ...] = (
-    {"id": "inventio", "name": "Inventio (Invention)", "kind": "classical", "focus": "Throughline, Status Causae, Topica, Ethos/Pathos/Logos"},
-    {"id": "dispositio", "name": "Dispositio (Arrangement)", "kind": "classical", "focus": "Exordium/BLUF, Narratio, Partitio, Nestorian Confirmatio, Peroratio"},
-    {"id": "elocutio", "name": "Elocutio (Style)", "kind": "classical", "focus": "Purity/Euphony, Clarity, Aptum, concrete nouns, zero filler"},
-    {"id": "memoria", "name": "Memoria (Memory)", "kind": "classical", "focus": "Method of Loci, Imagines Agentes, Quintus Locus"},
-    {"id": "pronuntiatio", "name": "Pronuntiatio / Actio (Delivery)", "kind": "classical", "focus": "Breath, 125-145 WPM cadence, 4 pause types, Chironomia"},
-    {"id": "kairos", "name": "Kairos (Timeliness)", "kind": "meta", "focus": "Timing, situational fitness, length budget"},
-    {"id": "imitatio", "name": "Imitatio & Facilitas", "kind": "meta", "focus": "Classical master exemplars & deliberate practice"},
-    {"id": "vir_bonus", "name": "Vir Bonus Dicendi Peritus", "kind": "meta", "focus": "Epistemic honesty, reader respect, zero manipulation"},
+    {
+        "id": "inventio",
+        "name": "Inventio (Invention)",
+        "kind": "classical",
+        "focus": "Throughline, Status Causae, Topica, Ethos/Pathos/Logos",
+    },
+    {
+        "id": "dispositio",
+        "name": "Dispositio (Arrangement)",
+        "kind": "classical",
+        "focus": "Exordium/BLUF, Narratio, Partitio, Nestorian Confirmatio, Peroratio",
+    },
+    {
+        "id": "elocutio",
+        "name": "Elocutio (Style)",
+        "kind": "classical",
+        "focus": "Purity/Euphony, Clarity, Aptum, concrete nouns, zero filler",
+    },
+    {
+        "id": "memoria",
+        "name": "Memoria (Memory)",
+        "kind": "classical",
+        "focus": "Method of Loci, Imagines Agentes, Quintus Locus",
+    },
+    {
+        "id": "pronuntiatio",
+        "name": "Pronuntiatio / Actio (Delivery)",
+        "kind": "classical",
+        "focus": "Breath, 125-145 WPM cadence, 4 pause types, Chironomia",
+    },
+    {
+        "id": "kairos",
+        "name": "Kairos (Timeliness)",
+        "kind": "meta",
+        "focus": "Timing, situational fitness, length budget",
+    },
+    {
+        "id": "imitatio",
+        "name": "Imitatio & Facilitas",
+        "kind": "meta",
+        "focus": "Classical master exemplars & deliberate practice",
+    },
+    {
+        "id": "vir_bonus",
+        "name": "Vir Bonus Dicendi Peritus",
+        "kind": "meta",
+        "focus": "Epistemic honesty, reader respect, zero manipulation",
+    },
 )
 
 METHODOLOGIES: tuple[str, ...] = (

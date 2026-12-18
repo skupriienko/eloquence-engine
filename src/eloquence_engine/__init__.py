@@ -1,8 +1,12 @@
-"""eloquence-engine v2.3.2: Universal Python + Pure-Safe-Rust Human Presentation & Rhetoric Engine."""
+"""eloquence-engine v2.5.0: Universal Python + Pure-Safe-Rust Human Presentation & Rhetoric Engine."""
 
 from __future__ import annotations
 
-from .auditor import audit_human_presentation
+from .auditor import (
+    audit_human_presentation,
+    audit_iso24495_plain_language,
+    detect_narrative_conflict_hints,
+)
 from .composer import compose_human_blueprint
 from .fsm import audit_rhetorical_fsm, fuzz_rhetorical_transitions
 from .locales import (
@@ -26,7 +30,8 @@ from .ste100 import audit_ste100, resolve_ste100_policy
 from .svg import render_scorecard_svg
 from .taxonomy import get_taxonomy_catalog
 
-__version__ = "2.3.3"
+__version__ = "2.5.0"
+audit_eloquence = audit_human_presentation
 
 __all__ = [
     "LocalePack",
@@ -35,7 +40,10 @@ __all__ = [
     "UNIVERSAL_RHETORICAL_RULES",
     "__version__",
     "analyze_prose_fast",
+    "audit_eloquence",
     "audit_human_presentation",
+    "audit_iso24495_plain_language",
+    "detect_narrative_conflict_hints",
     "audit_rhetorical_fsm",
     "audit_rhetorical_rules",
     "audit_ste100",

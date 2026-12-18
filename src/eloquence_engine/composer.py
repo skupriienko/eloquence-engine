@@ -33,9 +33,15 @@ def _recommend_specialist_profile(
         return "ste100_procedural" if ste100_policy.get("mode") == "procedural" else "ste100_descriptive"
     if target_surface in {"executive_brief", "rfc_adr_memo"} or audience == "executive_board":
         return "executive_memo"
-    if target_surface in {"website", "github_readme", "email"} and audience in {"client_stakeholder", "general_web_reader"} and intent == "persuade_decide":
+    if (
+        target_surface in {"website", "github_readme", "email"}
+        and audience in {"client_stakeholder", "general_web_reader"}
+        and intent == "persuade_decide"
+    ):
         return "persuasive_copy"
-    if intent == "inspire_storytell" or (usage_domain == "public_media" and target_surface in {"article", "book", "social_media_post"}):
+    if intent == "inspire_storytell" or (
+        usage_domain == "public_media" and target_surface in {"article", "book", "social_media_post"}
+    ):
         return "voice_ghostwriter"
     if language == "uk":
         return "ukrainian_euphony"

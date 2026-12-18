@@ -386,6 +386,59 @@ def audit_human_presentation(
         "issues": issues,
         "diagnostics": _collect_line_diagnostics(clean, pack=pack, protected=protected),
     }
+    out["iso24495_plain_language"] = audit_iso24495_plain_language(prose_only, language=eff_lang)
+    out["narrative_conflict_hints"] = detect_narrative_conflict_hints(prose_only)
     if registry_report is not None:
         out["style_registry"] = registry_report
     return out
+
+
+_ISO24495_CONDITION_RE = re.compile(
+    r"\b(?:if|when|unless|provided that|якщо|коли|за умови)\b",
+    re.IGNORECASE,
+)
+_NARRATIVE_CAUSAL_RE = re.compile(
+    r"\b(?:but|however|therefore|yet|instead|suddenly|until|але|проте|однак|тому|раптом|доки)\b",
+    re.IGNORECASE,
+)
+
+
+def audit_iso24495_plain_language(text: str, *, language: str = "en") -> dict[str, Any]:
+    """Evaluate ISO 24495-1:2023 plain-language principles (Relevant, Findable, Understandable, Usable)."""
+    clean = str(text or "").strip()
+    words = re.findall(r"\w+", clean, flags=re.UNICODE)
+    sentences = [s.strip() for s in re.split(r"[.!?]+", clean) if s.strip()]
+    mean_words = round(len(words) / max(1, len(sentences)), 1)
+    has_headings = bool(re.search(r"^#{1,3}\s+\S", clean, flags=re.MULTILINE))
+    has_conditions = bool(_ISO24495_CONDITION_RE.search(clean))
+    hints: list[str] = []
+    if mean_words > 24.0:
+        hints.append("Split long sentences (> 24 words mean) to improve ISO 24495 Understandable score.")
+    if len(words) > 180 and not has_headings:
+        hints.append("Add scannable headings for ISO 24495 Findable compliance.")
+    return {
+        "standard": "ISO 24495-1:2023",
+        "language": language,
+        "word_count": len(words),
+        "sentence_count": len(sentences),
+        "mean_sentence_words": mean_words,
+        "has_headings": has_headings,
+        "has_conditional_markers": has_conditions,
+        "passed": mean_words <= 28.0,
+        "hints": hints,
+    }
+
+
+def detect_narrative_conflict_hints(text: str) -> dict[str, Any]:
+    """Detect causal turning-point markers ('but/therefore/але/тому') for storytelling dramaturgy."""
+    clean = str(text or "").strip()
+    matches = _NARRATIVE_CAUSAL_RE.findall(clean)
+    return {
+        "causal_turn_count": len(matches),
+        "has_conflict_turn": len(matches) > 0,
+        "hint": (
+            "Causal/conflict turn markers detected."
+            if matches
+            else "Consider adding causal contrast ('but'/'therefore'/'але'/'тому') to sharpen scene turns."
+        ),
+    }

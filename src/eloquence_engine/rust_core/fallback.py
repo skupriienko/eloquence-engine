@@ -96,11 +96,7 @@ def _is_cyrillic_char(ch: str) -> bool:
 
 
 def _is_table_separator(trimmed: str) -> bool:
-    return (
-        trimmed.startswith("|")
-        and "---" in trimmed
-        and all(c in "|-: \t" for c in trimmed)
-    )
+    return trimmed.startswith("|") and "---" in trimmed and all(c in "|-: \t" for c in trimmed)
 
 
 def _strip_frontmatter_and_code(input_text: str) -> tuple[str, int, int, int, int, int]:
@@ -257,7 +253,11 @@ def _py_analyze_utf8(text: str) -> dict[str, Any]:
         script_family = "cjk"
     elif arabic_chars > latin_chars and arabic_chars > cyrillic_chars:
         script_family = "arabic"
-    elif cyrillic_chars > 0 and latin_chars > 0 and min(cyrillic_chars, latin_chars) * 4 > max(cyrillic_chars, latin_chars):
+    elif (
+        cyrillic_chars > 0
+        and latin_chars > 0
+        and min(cyrillic_chars, latin_chars) * 4 > max(cyrillic_chars, latin_chars)
+    ):
         script_family = "mixed"
     elif cyrillic_chars > latin_chars:
         script_family = "cyrillic"
@@ -295,16 +295,28 @@ def _py_analyze_utf8(text: str) -> dict[str, Any]:
     for i in range(len(words_vec) - 2):
         prev_w, mid_w, next_w = words_vec[i], words_vec[i + 1], words_vec[i + 2]
         pl, nf = prev_w[-1], next_w[0]
-        if (
-            (mid_w in ("у", "і") and pl in _VOWELS and nf in _VOWELS)
-            or (mid_w == "в" and pl.isalpha() and pl not in _VOWELS and nf.isalpha() and nf not in _VOWELS)
+        if (mid_w in ("у", "і") and pl in _VOWELS and nf in _VOWELS) or (
+            mid_w == "в" and pl.isalpha() and pl not in _VOWELS and nf.isalpha() and nf not in _VOWELS
         ):
             euphony_clashes += 1
 
     lowered = prose.lower()
     _gen_suffixes = (
-        "ості", "ення", "ання", "іння", "уття", "ої", "ього", "ого", "их", "іх", "ів", "їв",
-        "ції", "зії", "сії",
+        "ості",
+        "ення",
+        "ання",
+        "іння",
+        "уття",
+        "ої",
+        "ього",
+        "ого",
+        "их",
+        "іх",
+        "ів",
+        "їв",
+        "ції",
+        "зії",
+        "сії",
     )
     genitive_chains = 0
     gen_run = 0

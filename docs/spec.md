@@ -1,4 +1,4 @@
-# Technical Specification (`eloquence-engine v2.3.2`)
+# Technical Specification (`eloquence-engine v2.4.0`)
 
 **Scope:** Normative specification for the 7-axis rhetorical taxonomy (17 target surfaces), 25+ prose metrics, 62 universal rhetorical rules (`URR-001`–`URR-062`), `protect_terms` semantic preservation, context-gated `ASD-STE100` Issue 9 verifier, 7-Law Rhetorical FSM, 6-stage deterministic pipeline, and 11-tool JSON-RPC 2.0 MCP server.
 

@@ -1,6 +1,6 @@
 # eloquence-engine
 
-[![Version: 2.3.2](https://img.shields.io/badge/version-2.3.2-blue.svg)](CHANGELOG.md)
+[![Version: 2.5.0](https://img.shields.io/badge/version-2.5.0-blue.svg)](CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Rust: 2021 safe](https://img.shields.io/badge/rust-forbid(unsafe_code)-orange.svg)](rust/Cargo.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
@@ -9,7 +9,7 @@
 
 **Stop shipping robotic AI prose. Lint, polish, and structure human-facing text in `< 90 µs` with zero dependencies.**
 
-LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.3.2`)** pairs a zero-dependency **pure-safe-Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** (`eloquence-rs --worker`) with a **Python 7-axis control plane**, **62 universal rhetorical rules across 12 families**, **semantic preservation checks**, and an **11-tool Stdio MCP server**. It strips AI filler deterministically while honoring `protect_terms`, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **17 surfaces** (including `encyclopedic_article`) and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
+LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. **`eloquence-engine` (`v2.4.0`)** pairs a zero-dependency **pure-safe-Rust (`#![forbid(unsafe_code)]`) UTF-8 scanner** (`eloquence-rs --worker`) with a **Python 7-axis control plane**, **62 universal rhetorical rules across 12 families**, **semantic preservation checks**, and an **11-tool Stdio MCP server**. It strips AI filler deterministically while honoring `protect_terms`, gates technical specs with **context-aware ASD-STE100**, and verifies **7 rhetorical state-machine laws** across **17+1 surfaces** (`17` catalog surfaces + `book`) (including `encyclopedic_article`) and **10+ languages** (Latin, Cyrillic, Arabic, and unspaced CJK) — with **0 runtime dependencies**, **0 GPU**, and **0 external API keys**.
 
 **[Try Live in Browser](https://skupriienko.github.io/#tab-eloquence)** · **[10-Second Install](#installation)** · **[MCP Server Setup](#mcp-server-setup)** · **[Spec](docs/spec.md)** · **[Architecture](docs/ARCHITECTURE_AND_RATIONALE.md)** · **[Formal Specification](docs/SPECIFICATION_AND_LIMITATIONS.md)**
 
@@ -35,7 +35,7 @@ We must use an outbox to eliminate dropped webhooks. Latency dropped from 420 ms
 
 ## Technical Architecture & Specialist Reference
 
-`eloquence-engine` (`v2.3.2`) separates deterministic byte-level scanning (`eloquence-rs`) from 7-axis rhetorical planning, semantic preservation, and MCP serving (`src/eloquence_engine/`).
+`eloquence-engine` (`v2.4.0`) separates deterministic byte-level scanning (`eloquence-rs`) from 7-axis rhetorical planning, semantic preservation, and MCP serving (`src/eloquence_engine/`).
 
 ```mermaid
 flowchart TD

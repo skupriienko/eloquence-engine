@@ -1,4 +1,4 @@
-"""7-Law Rhetorical Fuzz State Machine Engine (`eloquence-engine v2.1.0`)."""
+"""7-Law Rhetorical Fuzz State Machine Engine (`eloquence-engine v2.4.0`)."""
 
 from __future__ import annotations
 
@@ -56,6 +56,8 @@ _BLUF_RE = re.compile(
     r"\b(?:decision|summary|bluf|tl;dr|we\s+added|we\s+shipped|we\s+fixed|підсумок|рішення)\b",
     re.IGNORECASE,
 )
+_HEADING_BLOCK_RE = re.compile(r"^\s*(?:#{1,6}\s+|={2,6}[^=\n]+={2,6}\s*$)", re.MULTILINE)
+_ENCYC_OPEN_MARKERS: tuple[str, ...] = ("—", "--", " is ", " are ", " was ", " were ", " є ", " це ")
 
 
 def is_machine_wire_payload(text: str) -> bool:
@@ -99,8 +101,10 @@ def audit_rhetorical_fsm(
     """Evaluate text against the 7-Law Rhetorical Finite State Machine."""
     clean = (text or "").strip()
     wire_detected = is_machine_wire or is_machine_wire_payload(clean)
+    is_section_headed = bool(_HEADING_BLOCK_RE.match(clean))
+    non_heading_clean = "\n".join(ln for ln in clean.splitlines() if not _HEADING_BLOCK_RE.match(ln))
     raw_paras = [p.strip() for p in re.split(r"\n\s*\n", clean) if p.strip()]
-    paras = [p for p in raw_paras if not p.startswith("#") or len(p.splitlines()) > 1]
+    paras = [p.strip() for p in re.split(r"\n\s*\n", non_heading_clean) if p.strip()]
     if not paras and raw_paras:
         paras = raw_paras
 
@@ -108,9 +112,10 @@ def audit_rhetorical_fsm(
     state_set = set(states)
     lowered = clean.lower()
 
+    lead_window = "\n\n".join(paras[:2]) if is_section_headed else (paras[0] if paras else "")
     law1_ok = bool(states) and (
         states[0] in {"HOOK_BLUF", "CONTEXT"}
-        or (target_surface == "encyclopedic_article" and ("—" in paras[0] or " is " in paras[0] or " are " in paras[0]))
+        or (target_surface == "encyclopedic_article" and any(marker in lead_window for marker in _ENCYC_OPEN_MARKERS))
     )
     bluf_surfaces = {"rfc_adr_memo", "executive_brief", "email", "messenger_update", "incident_postmortem"}
     if target_surface in bluf_surfaces and len(states) >= 3:
@@ -134,13 +139,41 @@ def audit_rhetorical_fsm(
     law7_ok = not wire_detected
 
     laws = [
-        {"id": "LAW_01_REACHABLE_OPENING", "passed": law1_ok, "detail": "Opening section must establish hook or context."},
-        {"id": "LAW_02_NO_BURIED_BLUF", "passed": law2_ok, "detail": "Bottom-line verdict must appear in the opening half."},
-        {"id": "LAW_03_EVIDENCE_GROUNDED", "passed": law3_ok, "detail": "Include observed metrics, facts, or concrete evidence."},
-        {"id": "LAW_04_CAUSAL_MECHANISM", "passed": law4_ok, "detail": "Explain causal mechanism linking evidence to outcome."},
-        {"id": "LAW_05_ACTIONABLE_PERORATIO", "passed": law5_ok, "detail": "Close with a concrete takeaway or next decision."},
-        {"id": "LAW_06_NO_SLOP_RELAPSE", "passed": law6_ok, "detail": "Zero RLHF throat-clearing or banned AI-slop markers."},
-        {"id": "LAW_07_WIRE_BOUNDARY_GUARD", "passed": law7_ok, "detail": "Never apply rhetorical rewriting to machine wire payloads."},
+        {
+            "id": "LAW_01_REACHABLE_OPENING",
+            "passed": law1_ok,
+            "detail": "Opening section must establish hook or context.",
+        },
+        {
+            "id": "LAW_02_NO_BURIED_BLUF",
+            "passed": law2_ok,
+            "detail": "Bottom-line verdict must appear in the opening half.",
+        },
+        {
+            "id": "LAW_03_EVIDENCE_GROUNDED",
+            "passed": law3_ok,
+            "detail": "Include observed metrics, facts, or concrete evidence.",
+        },
+        {
+            "id": "LAW_04_CAUSAL_MECHANISM",
+            "passed": law4_ok,
+            "detail": "Explain causal mechanism linking evidence to outcome.",
+        },
+        {
+            "id": "LAW_05_ACTIONABLE_PERORATIO",
+            "passed": law5_ok,
+            "detail": "Close with a concrete takeaway or next decision.",
+        },
+        {
+            "id": "LAW_06_NO_SLOP_RELAPSE",
+            "passed": law6_ok,
+            "detail": "Zero RLHF throat-clearing or banned AI-slop markers.",
+        },
+        {
+            "id": "LAW_07_WIRE_BOUNDARY_GUARD",
+            "passed": law7_ok,
+            "detail": "Never apply rhetorical rewriting to machine wire payloads.",
+        },
     ]
     passed_count = sum(1 for law in laws if law["passed"])
     return {

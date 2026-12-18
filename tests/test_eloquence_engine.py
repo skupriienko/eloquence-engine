@@ -270,11 +270,7 @@ def test_ste100_verifier_rules_and_modes() -> None:
     assert "multi_instruction_bullet" in rules
     assert any(r["unapproved"] == "utilize" and r["approved"] == "use" for r in proc["approved_replacements"])
 
-    good = (
-        "Open the main valve.\n"
-        "Check the pressure gauge.\n"
-        "The pump moves fuel to the tank."
-    )
+    good = "Open the main valve.\nCheck the pressure gauge.\nThe pump moves fuel to the tank."
     ok = audit_ste100(good, mode="descriptive")
     assert ok["passed"] is True
     assert ok["score"] >= 85.0
@@ -421,11 +417,13 @@ def test_pipeline_6_stage_chain_and_wire_bypass() -> None:
 def test_mcp_v2_3_0_tools_and_cli_subcommands() -> None:
     from eloquence_engine import __version__
 
-    assert __version__ == "2.3.3"
+    assert __version__ == "2.5.0"
 
     requests_payload = "\n".join(
         [
-            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}}),
+            json.dumps(
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}}
+            ),
             json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"}),
             json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}),
             json.dumps(
@@ -563,7 +561,9 @@ def test_rhetorical_rules_detectors_protect_terms_and_preservation() -> None:
 def test_mcp_eloquence_rules_tool_call() -> None:
     payload = "\n".join(
         [
-            json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}}),
+            json.dumps(
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}}
+            ),
             json.dumps(
                 {
                     "jsonrpc": "2.0",

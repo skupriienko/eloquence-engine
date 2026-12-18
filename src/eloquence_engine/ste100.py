@@ -100,7 +100,9 @@ _NOUN_CLUSTER_RE = re.compile(
     re.IGNORECASE,
 )
 _BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*]|\d+\.)\s+(.+)$")
-_MULTI_ACTION_RE = re.compile(r"(?:,\s*then\b|;\s+|\band\s+(?:check|open|close|record|run|set|start|stop|verify)\b)", re.IGNORECASE)
+_MULTI_ACTION_RE = re.compile(
+    r"(?:,\s*then\b|;\s+|\band\s+(?:check|open|close|record|run|set|start|stop|verify)\b)", re.IGNORECASE
+)
 
 
 def _strip_frontmatter_and_fences(text: str) -> list[tuple[int, str]]:

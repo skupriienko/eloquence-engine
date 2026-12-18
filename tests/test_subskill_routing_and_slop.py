@@ -53,10 +53,7 @@ def test_compose_human_blueprint_includes_specialist_profile_and_ste100_policy()
 
 
 def test_audit_catches_faux_insight_and_respects_protect_terms() -> None:
-    faux = (
-        "Here's the thing: moving dispatch into PostgreSQL fixed the outage. "
-        "Let that sink in. Full stop."
-    )
+    faux = "Here's the thing: moving dispatch into PostgreSQL fixed the outage. Let that sink in. Full stop."
     res = audit_human_presentation(faux, target_surface="article", language="en")
     assert res["metrics"]["ai_slop_hits"] >= 1 or res["locale_slop_hits"] >= 1
 

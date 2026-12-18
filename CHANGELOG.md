@@ -2,6 +2,19 @@
 
 All notable changes to `eloquence-engine` appear in this file.
 
+## [2.5.0] - 2026-12-15
+
+### Added
+- **ISO 24495-1:2023 Plain-Language Check (`auditor.py`):** Added `audit_iso24495_plain_language()` evaluating sentence length, headings, and conditional markers.
+- **Narrative-Conflict Hints (`auditor.py`):** Added `detect_narrative_conflict_hints()` for causal/conflict turning-point signals.
+- **Docs Parity (`README.md`):** Aligned 17+1 surfaces and 11 MCP tools documentation.
+
+## [2.4.0] - 2026-12-12
+
+### Added & Fixed
+- **Section-Headed Modular Encyclopedic Blocks (`rules.py`, `fsm.py`):** Updated `URR-061` (`encyclopedic_missing_definition_lead`) and `LAW_01_REACHABLE_OPENING` to strip standalone `==...==` / `#...` heading lines and evaluate the opening 2-paragraph lead window on section-headed encyclopedic blocks (where paragraph 1 may present constitutional/historical chronology and paragraph 2 provides the `—` definitional clause), while continuing to reject rhetorical-question openings and keeping full headword articles passing.
+- **Bridge Alias (`__init__.py`):** Exported `audit_eloquence` as an alias for `audit_human_presentation`.
+
 ## [2.3.3] - 2026-12-12
 
 ### Changed

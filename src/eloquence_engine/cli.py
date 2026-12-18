@@ -104,7 +104,9 @@ def main(argv: list[str] | None = None) -> int:
     p_bench.add_argument("--iterations", type=int, default=200)
     p_bench.add_argument("--json", action="store_true")
 
-    p_rules = sub.add_parser("rules", help="Select universal rhetorical rules, audit rules, or verify semantic preservation")
+    p_rules = sub.add_parser(
+        "rules", help="Select universal rhetorical rules, audit rules, or verify semantic preservation"
+    )
     p_rules.add_argument("--surface", default="ai_chat_response")
     p_rules.add_argument("--intent", default="inform_explain")
     p_rules.add_argument("--domain", default="engineering_it")

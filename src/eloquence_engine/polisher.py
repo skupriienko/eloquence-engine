@@ -66,6 +66,7 @@ def _is_protected(span: str, protect_set: frozenset[str]) -> bool:
 def _apply_jargon_replacements(segment: str, removed: list[str], protect_set: frozenset[str] = frozenset()) -> str:
     updated = segment
     for pat, repl in _SAFE_JARGON_REPLACEMENTS:
+
         def _sub(match: re.Match[str], target: str = repl) -> str:
             matched = match.group(0)
             if protect_set and _is_protected(matched, protect_set):
