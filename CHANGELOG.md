@@ -2,6 +2,10 @@
 
 All notable changes to `eloquence-engine` appear in this file.
 
+## [2.5.2] - 2026-12-22
+
+- Resolve rust/Cargo.toml version lag (2.4.0 -> 2.5.2) and synchronize pyproject.toml, rust/Cargo.toml, and package __version__ for v2.5.2.
+
 ## [2.5.0] - 2026-12-15
 
 ### Added

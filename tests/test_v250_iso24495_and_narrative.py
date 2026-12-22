@@ -11,7 +11,7 @@ from eloquence_engine import (
 
 
 def test_version_is_250() -> None:
-    assert eloquence_engine.__version__ == "2.5.0"
+    assert eloquence_engine.__version__ == "2.5.2"
 
 
 def test_iso24495_plain_language_check() -> None:

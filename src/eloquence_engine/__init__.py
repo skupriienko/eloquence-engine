@@ -30,7 +30,7 @@ from .ste100 import audit_ste100, resolve_ste100_policy
 from .svg import render_scorecard_svg
 from .taxonomy import get_taxonomy_catalog
 
-__version__ = "2.5.0"
+__version__ = "2.5.2"
 audit_eloquence = audit_human_presentation
 
 __all__ = [
