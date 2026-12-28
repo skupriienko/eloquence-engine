@@ -15,9 +15,9 @@ LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a mon
 
 ---
 
-## The Problem — LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging.
+## The Problem
 
-See [Architecture](docs/ARCHITECTURE.md) and [Competitive Research](docs/COMPETITIVE_RESEARCH.md) for details.
+LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging. Traditional grammar checkers miss AI slop and cadence flatness, while cloud LLM rewriters add latency, cost, and hallucination risk. `eloquence-engine` lints, polishes, and verifies human-facing prose deterministically in under 90 µs with zero runtime dependencies.
 
 ## Before & After in One Deterministic Pass
 
@@ -215,15 +215,17 @@ ruff check src tests examples && mypy --strict src/eloquence_engine && pytest -W
 
 ## Competitive Comparison Matrix
 
-| Capability | `eloquence-engine` | Heavy Framework | Manual Scripts |
-| :--- | :--- | :--- | :--- |
-| Runtime dependencies | `0` (pure stdlib) | Heavy transitive tree | Ad-hoc |
-| Determinism & repeatability | Deterministic / reproducible | Nondeterministic / config-heavy | Fragile |
-| Safety & validation | Strict contracts + fallback | Partial | None |
-| Native acceleration | Optional `#![forbid(unsafe_code)]` Rust | Rarely | None |
-| Documentation standard | Reader-first (`ARCHITECTURE` + `COMPETITIVE_RESEARCH`) | Varies | Minimal |
+| Capability | `eloquence-engine` | Vale | Harper | LanguageTool | textlint |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Anti-AI-slop & cadence burstiness | Built-in (62 rhetorical rules) | Custom YAML | No | No | Custom plugin |
+| Context-gated ASD-STE100 | Built-in (`ste100.py`) | Manual rules | No | No | No |
+| 7-Law Rhetorical FSM & SHA-256 receipt | Built-in (`fsm.py`) | No | No | No | No |
+| Runtime dependencies | `0` (pure stdlib) | Go binary | Rust / WASM | JVM server | Node.js / npm |
+| Native Rust UTF-8 + CJK scanner | Optional (`#![forbid(unsafe_code)]`) | Go | Rust | Java | JavaScript |
+| Stdio MCP server for AI agents | Built-in (11 tools) | None | None | None | None |
+| IDE inline squiggles | CLI / MCP only | Extensions | Extensions | Extensions | Extensions |
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the dual-plane pipeline and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for the full comparison matrix against Vale, LanguageTool, textlint, and LLM rewrite prompts.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the dual-plane pipeline and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for the full comparison against Vale, Harper, LanguageTool, textlint, proselint, and textstat.
 
 See [docs/spec.md](docs/spec.md), [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
 
