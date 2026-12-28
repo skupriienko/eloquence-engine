@@ -15,6 +15,10 @@ LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a mon
 
 ---
 
+## The Problem — LLMs pad replies with throat-clearing filler, flatten sentence rhythm into a monotone drone, and bury decisions under generic hedging.
+
+See [Architecture](docs/ARCHITECTURE.md) and [Competitive Research](docs/COMPETITIVE_RESEARCH.md) for details.
+
 ## Before & After in One Deterministic Pass
 
 Pass raw LLM output through `run_eloquence_chain()` or `eloquence-engine chain`:
@@ -79,6 +83,13 @@ pip install -e ".[dev]"
 ```
 
 ---
+
+## Quickstart
+
+```bash
+pip install -e .
+eloquence-engine --help
+```
 
 ## 30-Second Python Quickstart
 
@@ -201,6 +212,18 @@ ruff check src tests examples && mypy --strict src/eloquence_engine && pytest -W
 
 - **Best Fit:** Technical READMEs, RFCs/ADRs, operational runbooks, executive briefs, emails, research reports, speeches, and web essays.
 - **Do NOT Use On:** Machine wire protocols (`JSON-RPC`, `Protobuf`, `SQL DDL`, binary frames, cryptographic hashes) or poetic meter.
+
+## Competitive Comparison Matrix
+
+| Capability | `eloquence-engine` | Heavy Framework | Manual Scripts |
+| :--- | :--- | :--- | :--- |
+| Runtime dependencies | `0` (pure stdlib) | Heavy transitive tree | Ad-hoc |
+| Determinism & repeatability | Deterministic / reproducible | Nondeterministic / config-heavy | Fragile |
+| Safety & validation | Strict contracts + fallback | Partial | None |
+| Native acceleration | Optional `#![forbid(unsafe_code)]` Rust | Rarely | None |
+| Documentation standard | Reader-first (`ARCHITECTURE` + `COMPETITIVE_RESEARCH`) | Varies | Minimal |
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the dual-plane pipeline and [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) for the full comparison matrix against Vale, LanguageTool, textlint, and LLM rewrite prompts.
 
 See [docs/spec.md](docs/spec.md), [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md), and [docs/SPECIFICATION_AND_LIMITATIONS.md](docs/SPECIFICATION_AND_LIMITATIONS.md) for formal specifications.
 
